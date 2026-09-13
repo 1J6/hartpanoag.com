@@ -241,7 +241,7 @@
 				height: 2px;
 				background: var(--gold);
 			}
-			@media (max-width: 960px) {
+			@media (max-width: 1140px) {
 				#nav-toggle { display: flex; }
 				#topnav ul {
 					display: none;
@@ -292,6 +292,33 @@
 				display: block;
 				border-radius: 4px;
 				box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+			}
+
+			/* ── Alert banner ── */
+			#alert-banner {
+				background: #a01818;
+				color: #fff;
+				border-top: 2px solid #ffffff;
+				border-bottom: 3px solid var(--gold);
+				padding: 0.9em 2em;
+				text-align: center;
+				font-family: var(--font-body);
+				font-size: 0.95em;
+				line-height: 1.55;
+			}
+			#alert-banner .alert-label {
+				font-family: var(--font-display);
+				font-weight: 700;
+				letter-spacing: 0.14em;
+				text-transform: uppercase;
+				font-size: 0.8em;
+				color: var(--gold);
+				display: block;
+				margin-bottom: 0.3em;
+			}
+			#alert-banner p { margin: 0; max-width: 60em; margin-left: auto; margin-right: auto; }
+			@media (max-width: 1140px) {
+				#alert-banner { padding: 0.8em 1.2em; font-size: 0.9em; }
 			}
 
 			/* Footer tweak */
@@ -429,6 +456,12 @@
 
 		<!-- Wrapper -->
 		<div id="wrapper" class="divided">
+
+			<!-- Alert banner -->
+			<div id="alert-banner" role="alert">
+				<span class="alert-label">Tournament Update</span>
+				<p>Due to inclement weather, the Hartpanoag Classic will be postponed to a later date. All ticket purchases will still be valid for the new date. GOLF Channel will now be showing the Solheim Cup instead.</p>
+			</div>
 
 			<!-- ═══════════════════════════════════════════
 			     BANNER — Hero section
