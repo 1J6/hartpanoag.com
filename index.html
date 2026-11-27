@@ -31,6 +31,7 @@
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" />
+		<link rel="stylesheet" href="assets/css/live.css?v=1" />
 		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
 		<style>
 			/* ── Custom Hartpanoag overrides ── */
@@ -276,7 +277,7 @@
 				height: 2px;
 				background: var(--gold);
 			}
-			@media (max-width: 1140px) {
+			@media (max-width: 1220px) {
 				#nav-toggle { display: flex; }
 				#topnav ul {
 					display: none;
@@ -481,6 +482,7 @@
 				<span></span><span></span><span></span>
 			</button>
 			<ul id="nav-menu">
+				<li><a href="#live">Live</a></li>
 				<li><a href="#overview">Overview</a></li>
 				<li><a href="#format">Format</a></li>
 				<li><a href="#schedule">Schedule</a></li>
@@ -515,6 +517,20 @@
 				</div>
 				<div class="image">
 					<img src="images/banner.jpg" alt="Golf course fairway" />
+				</div>
+			</section>
+
+			<!-- ═══════════════════════════════════════════
+			     LIVE SCORING — drawn by assets/js/live.js from live/scores.json
+			     ═══════════════════════════════════════════ -->
+			<section class="wrapper style1 align-center" id="live" data-state="pre">
+				<div class="inner">
+					<h2>Live Scoring</h2>
+					<p>Hole-by-hole scoring from the course, updated as each hole is completed.</p>
+					<div class="live-body" id="live-body">
+						<p class="live-foot">Loading the scoreboard&hellip;</p>
+					</div>
+					<noscript><p>Live scoring needs JavaScript turned on.</p></noscript>
 				</div>
 			</section>
 
@@ -839,6 +855,7 @@
 		<script src="assets/js/breakpoints.min.js"></script>
 		<script src="assets/js/util.js"></script>
 		<script src="assets/js/main.js"></script>
+		<script src="assets/js/live.js?v=1"></script>
 		<script>
 			// Mobile nav toggle
 			document.getElementById('nav-toggle').addEventListener('click', function() {

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="robots" content="noindex, nofollow" />
+	<title>Scoring</title>
+	<style>
+		:root { --navy: #0d2235; --gold: #c49a30; --cream: #f5f0e8; --ink: #1c1a17; --muted: #6b665d; --rule: #ddd5c7; --hgc: #1f4f9e; --wamp: #268a3e; --halved: #9a968c; --bad: #a01818; --ok: #1a5c2a; }
+		* { box-sizing: border-box; }
+		html { -webkit-text-size-adjust: 100%; }
+		body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+		header { background: var(--navy); color: #fff; padding: 14px 16px 12px; border-bottom: 3px solid var(--gold); position: sticky; top: 0; z-index: 5; }
+		header h1 { margin: 0; font: 700 15px/1.2 Georgia, "Times New Roman", serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+		#sum { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+		#sync { font-size: 13px; margin-top: 4px; color: #cfd6de; min-height: 1.4em; }
+		#sync.err { color: #ffb4b4; } #sync.ok { color: #b9e6c3; } #sync.warn { color: #f3d58a; }
+		main { max-width: 34rem; margin: 0 auto; padding: 14px 14px 60px; }
+		.card { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+		h2 { font: 700 13px/1.2 Georgia, serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+		button { font: inherit; color: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--rule); background: #fff; min-height: 46px; padding: 0 14px; touch-action: manipulation; }
+		button:disabled { opacity: 0.5; cursor: default; }
+		button.primary { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; width: 100%; min-height: 54px; font-size: 17px; }
+		button.quiet { border-color: transparent; background: transparent; color: var(--muted); text-decoration: underline; min-height: 40px; }
+		button.danger { color: var(--bad); border-color: var(--bad); }
+
+		.holes { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+		.holes button { padding: 0; min-height: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
+		.holes button.hgc { background: var(--hgc); border-color: var(--hgc); color: #fff; }
+		.holes button.wamp { background: var(--wamp); border-color: var(--wamp); color: #fff; }
+		.holes button.halved { background: var(--halved); border-color: var(--halved); color: #fff; }
+		.holes button.sel { outline: 3px solid var(--gold); outline-offset: 1px; }
+		.key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+		.key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+
+		.holehead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+		.holehead .title { font: 700 26px/1 Georgia, serif; color: var(--navy); }
+		.holehead button { min-width: 46px; padding: 0; font-size: 20px; }
+		.par { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+		.par button { min-height: 38px; min-width: 44px; padding: 0; font-weight: 700; color: var(--ink); }
+		.par button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+		.team { border-left: 5px solid var(--hgc); padding-left: 10px; margin-bottom: 12px; }
+		.team.wamp { border-left-color: var(--wamp); }
+		.team .tname { font: 700 12px/1.2 Georgia, serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+		.prow { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+		.prow .pname { flex: 1; font-weight: 600; }
+		.prow button { min-width: 50px; padding: 0; font-size: 24px; line-height: 1; }
+		.prow button.x { min-width: 40px; font-size: 16px; color: var(--muted); }
+		.prow .val { width: 44px; text-align: center; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+		.prow .val.empty { color: #c5bfb3; }
+		.bb { font-size: 14px; color: var(--muted); margin: 4px 0 12px; }
+		.result { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+		.result button { font-weight: 700; padding: 0 4px; }
+		.result button.on.hgc { background: var(--hgc); border-color: var(--hgc); color: #fff; }
+		.result button.on.wamp { background: var(--wamp); border-color: var(--wamp); color: #fff; }
+		.result button.on.halved { background: var(--halved); border-color: var(--halved); color: #fff; }
+		.rowbtns { display: flex; justify-content: space-between; margin-top: 6px; }
+
+		details summary { cursor: pointer; font: 700 13px/1.2 Georgia, serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 4px 0; }
+		label { display: block; font-size: 14px; font-weight: 600; margin: 14px 0 4px; }
+		input[type="password"], input[type="text"] { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; color: var(--ink); }
+		.help { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+		.help ol { padding-left: 1.2em; margin: 6px 0; }
+		.btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+		#tokmsg { font-size: 13px; margin-top: 8px; min-height: 1.3em; }
+		#tokmsg.err { color: var(--bad); } #tokmsg.ok { color: var(--ok); }
+		hr { border: 0; border-top: 1px solid var(--rule); margin: 18px 0; }
+	</style>
+</head>
+<body>
+	<header>
+		<h1>Hartpanoag Scoring</h1>
+		<div id="sum">HGC 0 &middot; WAMP 0</div>
+		<div id="sync" role="status"></div>
+	</header>
+
+	<main>
+		<div class="card">
+			<h2>Holes</h2>
+			<div class="holes" id="holes"></div>
+			<div class="key"><span><i style="background:var(--hgc)"></i>HGC won</span><span><i style="background:var(--wamp)"></i>WAMP won</span><span><i style="background:var(--halved)"></i>Halved</span></div>
+		</div>
+
+		<div class="card" id="hole">
+			<div class="holehead">
+				<button type="button" id="prev" aria-label="Previous hole">&lsaquo;</button>
+				<div class="title" id="htitle">Hole 1</div>
+				<button type="button" id="next" aria-label="Next hole">&rsaquo;</button>
+			</div>
+			<div class="par" id="par"><span>Par</span></div>
+			<div id="teams"></div>
+			<div class="bb" id="bb"></div>
+			<h2>Hole result</h2>
+			<div class="result" id="result">
+				<button type="button" data-r="hgc" class="hgc">HGC wins</button>
+				<button type="button" data-r="halved" class="halved">Halved</button>
+				<button type="button" data-r="wamp" class="wamp">WAMP wins</button>
+			</div>
+			<button type="button" class="primary" id="publish">Publish</button>
+			<div class="rowbtns">
+				<button type="button" class="quiet" id="clearhole">Clear this hole</button>
+				<button type="button" class="quiet" id="publishstay">Publish without advancing</button>
+			</div>
+		</div>
+
+		<details class="card" id="settings">
+			<summary>Setup and tools</summary>
+
+			<label for="tok">GitHub access token</label>
+			<input type="password" id="tok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..." />
+			<div class="btnrow">
+				<button type="button" id="toksave">Save on this device</button>
+				<button type="button" id="toktest">Test connection</button>
+				<button type="button" id="tokforget" class="danger">Forget</button>
+			</div>
+			<div id="tokmsg" role="status"></div>
+			<div class="help">
+				The token lets this page publish scores to the website. It is stored only in this browser and is sent only to api.github.com.
+				<ol>
+					<li>On GitHub: Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token.</li>
+					<li>Repository access: Only select repositories, then choose <b>hartpanoag.com</b>.</li>
+					<li>Repository permissions: set <b>Contents</b> to Read and write. Leave everything else alone.</li>
+					<li>Pick a short expiration, generate, and paste the token above.</li>
+				</ol>
+			</div>
+
+			<hr />
+			<label for="note">Note shown under the scoreboard (optional)</label>
+			<input type="text" id="note" maxlength="200" placeholder="e.g. Frost delay, play resumes at 11:30" />
+			<p class="help">Published with the next Publish tap.</p>
+
+			<hr />
+			<div class="btnrow">
+				<button type="button" id="reload">Reload published scores</button>
+				<button type="button" id="reset" class="danger">Reset match</button>
+			</div>
+			<p class="help">Reset clears all 18 holes on this device. Tap Publish afterwards to clear the website too.</p>
+		</details>
+	</main>
+
+	<script>
+	(function () {
+		'use strict';
+
+		var OWNER = '1J6', REPO = 'hartpanoag.com', BRANCH = 'main', PATH = 'live/scores.json';
+		var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
+		var K_STATE = 'hartpanoag-scoring-state', K_TOKEN = 'hartpanoag-scoring-token';
+		var TEAMS = [
+			{ id: 'hgc',  name: 'Hartford Golf Club',     short: 'HGC',  players: [['kf', 'Kevin Froeb'], ['jr', 'James Regan']] },
+			{ id: 'wamp', name: 'Wampanoag Country Club', short: 'WAMP', players: [['jl', 'Jon Lis'], ['sm', 'Steve Morse']] }
+		];
+		var IDS = ['kf', 'jr', 'jl', 'sm'];
+		var $ = function (id) { return document.getElementById(id); };
+
+		// ── State ──────────────────────────────────────────
+		function blank() {
+			var d = { version: 1, updated: null, note: '', pars: [], holes: [] };
+			for (var i = 0; i < 18; i++) { d.pars.push(null); d.holes.push({ s: { kf: null, jr: null, jl: null, sm: null }, r: null }); }
+			return d;
+		}
+		function int(v, lo, hi) { return (typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= lo && v <= hi) ? v : null; }
+		function normalize(raw) {
+			var d = blank();
+			if (!raw || typeof raw !== 'object') return d;
+			d.updated = typeof raw.updated === 'string' ? raw.updated : null;
+			d.note = typeof raw.note === 'string' ? raw.note.slice(0, 200) : '';
+			for (var i = 0; i < 18; i++) {
+				var h = (raw.holes && raw.holes[i]) || {}, s = h.s || {};
+				d.pars[i] = int(raw.pars && raw.pars[i], 3, 6);
+				d.holes[i].r = (h.r === 'hgc' || h.r === 'wamp' || h.r === 'halved') ? h.r : null;
+				for (var k = 0; k < IDS.length; k++) d.holes[i].s[IDS[k]] = int(s[IDS[k]], 1, 15);
+			}
+			return d;
+		}
+		function store(key, val) { try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch (e) {} }
+		function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+
+		var state = { data: blank(), dirty: false, sel: 0 };
+		(function restore() {
+			try {
+				var saved = JSON.parse(read(K_STATE) || 'null');
+				if (saved && saved.data) { state.data = normalize(saved.data); state.dirty = !!saved.dirty; state.sel = int(saved.sel, 0, 17) || 0; }
+			} catch (e) {}
+		})();
+		var token = read(K_TOKEN) || '';
+		var busy = false;
+
+		function persist() { store(K_STATE, JSON.stringify(state)); }
+		function touch() { state.dirty = true; persist(); render(); }
+
+		// ── Scoring logic ──────────────────────────────────
+		function best(h, team) {
+			var v = null;
+			for (var i = 0; i < team.players.length; i++) { var s = h.s[team.players[i][0]]; if (s !== null && (v === null || s < v)) v = s; }
+			return v;
+		}
+		function autoResult(h) {
+			var a = best(h, TEAMS[0]), b = best(h, TEAMS[1]);
+			if (a === null || b === null) return;
+			h.r = a < b ? 'hgc' : (b < a ? 'wamp' : 'halved');
+		}
+		function summary() {
+			var hgc = 0, wamp = 0, thru = 0;
+			for (var i = 0; i < 18; i++) { var r = state.data.holes[i].r; if (!r) continue; thru++; if (r === 'hgc') hgc++; else if (r === 'wamp') wamp++; }
+			return { hgc: hgc, wamp: wamp, thru: thru };
+		}
+
+		// ── Rendering ──────────────────────────────────────
+		function setSync(text, cls) { var el = $('sync'); el.textContent = text; el.className = cls || ''; }
+		function idleSync() {
+			if (!token) setSync('No token saved. Open Setup and tools below to connect.', 'warn');
+			else if (state.dirty) setSync('Unpublished changes on this device.', 'warn');
+			else setSync('Everything is published.', 'ok');
+		}
+
+		function render() {
+			var d = state.data, i = state.sel, h = d.holes[i], sum = summary();
+			$('sum').textContent = 'HGC ' + sum.hgc + ' · WAMP ' + sum.wamp + (sum.thru ? ' · Thru ' + sum.thru : ' · Not started');
+
+			var holes = $('holes'); holes.textContent = '';
+			for (var n = 0; n < 18; n++) {
+				var b = document.createElement('button');
+				b.type = 'button'; b.textContent = n + 1;
+				b.className = (d.holes[n].r || '') + (n === i ? ' sel' : '');
+				b.setAttribute('aria-label', 'Hole ' + (n + 1) + (d.holes[n].r ? ', ' + d.holes[n].r : ', not played'));
+				b.setAttribute('data-n', n);
+				holes.appendChild(b);
+			}
+
+			$('htitle').textContent = 'Hole ' + (i + 1);
+			$('prev').disabled = i === 0; $('next').disabled = i === 17;
+
+			var par = $('par'); par.textContent = '';
+			var lab = document.createElement('span'); lab.textContent = 'Par'; par.appendChild(lab);
+			[3, 4, 5].forEach(function (p) {
+				var pb = document.createElement('button'); pb.type = 'button'; pb.textContent = p; pb.setAttribute('data-p', p);
+				if (d.pars[i] === p) pb.className = 'on';
+				par.appendChild(pb);
+			});
+
+			var teams = $('teams'); teams.textContent = '';
+			TEAMS.forEach(function (t) {
+				var wrap = document.createElement('div'); wrap.className = 'team ' + t.id;
+				var tn = document.createElement('div'); tn.className = 'tname'; tn.textContent = t.name; wrap.appendChild(tn);
+				t.players.forEach(function (p) {
+					var row = document.createElement('div'); row.className = 'prow';
+					var nm = document.createElement('div'); nm.className = 'pname'; nm.textContent = p[1]; row.appendChild(nm);
+					var v = h.s[p[0]];
+					row.appendChild(btn('−', 'dec', p[0], 'Lower ' + p[1]));
+					var val = document.createElement('div'); val.className = 'val' + (v === null ? ' empty' : ''); val.textContent = v === null ? '–' : v; row.appendChild(val);
+					row.appendChild(btn('+', 'inc', p[0], 'Raise ' + p[1]));
+					var x = btn('✕', 'clr', p[0], 'Clear ' + p[1]); x.className = 'x'; row.appendChild(x);
+					wrap.appendChild(row);
+				});
+				teams.appendChild(wrap);
+			});
+
+			var a = best(h, TEAMS[0]), w = best(h, TEAMS[1]);
+			$('bb').textContent = (a === null && w === null)
+				? 'Enter scores, or just tap the hole result below. Leave a player blank if they picked up.'
+				: 'Best ball: HGC ' + (a === null ? '–' : a) + ' · WAMP ' + (w === null ? '–' : w);
+
+			Array.prototype.forEach.call($('result').children, function (rb) {
+				var r = rb.getAttribute('data-r');
+				rb.className = r + (h.r === r ? ' on' : '');
+				rb.setAttribute('aria-pressed', h.r === r ? 'true' : 'false');
+			});
+
+			$('publish').textContent = busy ? 'Publishing…' : (i < 17 ? 'Publish and go to hole ' + (i + 2) : 'Publish final hole');
+			$('publish').disabled = busy; $('publishstay').disabled = busy;
+			if ($('note') !== document.activeElement) $('note').value = d.note;
+			if (!busy) idleSync();
+		}
+		function btn(text, act, id, label) {
+			var b = document.createElement('button'); b.type = 'button'; b.textContent = text;
+			b.setAttribute('data-act', act); b.setAttribute('data-id', id); b.setAttribute('aria-label', label);
+			return b;
+		}
+
+		// ── Input handlers ─────────────────────────────────
+		$('holes').addEventListener('click', function (e) {
+			var n = e.target.getAttribute('data-n'); if (n === null) return;
+			state.sel = +n; persist(); render();
+		});
+		$('prev').addEventListener('click', function () { if (state.sel > 0) { state.sel--; persist(); render(); } });
+		$('next').addEventListener('click', function () { if (state.sel < 17) { state.sel++; persist(); render(); } });
+		$('par').addEventListener('click', function (e) {
+			var p = e.target.getAttribute('data-p'); if (p === null) return;
+			state.data.pars[state.sel] = state.data.pars[state.sel] === +p ? null : +p; touch();
+		});
+		$('teams').addEventListener('click', function (e) {
+			var act = e.target.getAttribute('data-act'); if (!act) return;
+			var id = e.target.getAttribute('data-id'), h = state.data.holes[state.sel], base = state.data.pars[state.sel] || 4, v = h.s[id];
+			if (act === 'clr') v = null;
+			else if (v === null) v = act === 'inc' ? base : base - 1;
+			else v = Math.max(1, Math.min(15, v + (act === 'inc' ? 1 : -1)));
+			h.s[id] = v;
+			autoResult(h);
+			touch();
+		});
+		$('result').addEventListener('click', function (e) {
+			var r = e.target.getAttribute('data-r'); if (!r) return;
+			var h = state.data.holes[state.sel];
+			h.r = h.r === r ? null : r; touch();
+		});
+		$('clearhole').addEventListener('click', function () {
+			state.data.holes[state.sel] = { s: { kf: null, jr: null, jl: null, sm: null }, r: null }; touch();
+		});
+		$('note').addEventListener('input', function () { state.data.note = this.value.slice(0, 200); state.dirty = true; persist(); idleSync(); });
+		$('publish').addEventListener('click', function () { publish(true); });
+		$('publishstay').addEventListener('click', function () { publish(false); });
+		$('reset').addEventListener('click', function () {
+			if (!confirm('Clear all 18 holes on this device? The website keeps the old scores until you tap Publish.')) return;
+			var keepPars = state.data.pars;
+			state.data = blank(); state.data.pars = keepPars; state.sel = 0; touch();
+		});
+		$('reload').addEventListener('click', function () {
+			if (state.dirty && !confirm('Discard unpublished changes on this device and load what is on the website?')) return;
+			loadRemote(true);
+		});
+
+		// ── GitHub ─────────────────────────────────────────
+		function headers() { return { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' }; }
+		function b64encode(str) { return btoa(unescape(encodeURIComponent(str))); }
+		function b64decode(b64) { return decodeURIComponent(escape(atob(b64.replace(/\s/g, '')))); }
+		function explain(status) {
+			if (status === 401) return 'GitHub rejected the token (wrong or expired)';
+			if (status === 403) return 'the token does not have write access to this repository';
+			if (status === 404) return 'the token cannot see the hartpanoag.com repository';
+			return 'GitHub returned error ' + status;
+		}
+		function getFile() {
+			return fetch(API + '/contents/' + PATH + '?ref=' + BRANCH + '&t=' + Date.now(), { headers: headers(), cache: 'no-store' }).then(function (r) {
+				if (r.status === 404) return { sha: null, data: null };
+				if (!r.ok) throw new Error(explain(r.status));
+				return r.json().then(function (j) {
+					var data = null; try { data = JSON.parse(b64decode(j.content || '')); } catch (e) {}
+					return { sha: j.sha, data: data };
+				});
+			});
+		}
+		function putFile(content, sha, message) {
+			var bodyObj = { message: message, content: b64encode(content), branch: BRANCH };
+			if (sha) bodyObj.sha = sha;
+			return fetch(API + '/contents/' + PATH, { method: 'PUT', headers: headers(), body: JSON.stringify(bodyObj) });
+		}
+
+		function publish(advance) {
+			if (busy) return;
+			if (!token) { $('settings').open = true; $('tok').focus(); setSync('Add the GitHub token first. See Setup and tools.', 'err'); return; }
+			busy = true; render(); setSync('Publishing…');
+			state.data.updated = new Date().toISOString(); persist();
+			var sum = summary();
+			var message = 'Live scoring: HGC ' + sum.hgc + ', WAMP ' + sum.wamp + ', thru ' + sum.thru;
+			var content = JSON.stringify(state.data) + '\n';
+			var attempt = function () { return getFile().then(function (f) { return putFile(content, f.sha, message); }); };
+			attempt().then(function (r) {
+				if (r.status === 409 || r.status === 422) return attempt();   // file changed underneath us: refetch and retry once
+				return r;
+			}).then(function (r) {
+				if (!r.ok) throw new Error(explain(r.status));
+				state.dirty = false;
+				if (advance && state.sel < 17) state.sel++;
+				persist(); busy = false; render();
+				setSync('Published at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. The website shows it within about a minute.', 'ok');
+			}).catch(function (e) {
+				busy = false; render();
+				var why = (e && e.message) || 'network problem';
+				if (/Failed to fetch|NetworkError|Load failed/i.test(why)) why = 'no connection';
+				setSync('Not published: ' + why + '. Your entries are saved on this device. Tap Publish again.', 'err');
+			});
+		}
+
+		function loadRemote(force) {
+			if (state.dirty && !force) { render(); return; }
+			var source = token
+				? getFile().then(function (f) { return f.data; })
+				: fetch('../' + PATH + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
+			source.then(function (data) {
+				if (data) { state.data = normalize(data); state.dirty = false; persist(); }
+				render();
+			}).catch(function (e) { render(); if (token) setSync('Could not load published scores: ' + ((e && e.message) || 'no connection') + '.', 'err'); });
+		}
+
+		// ── Token ──────────────────────────────────────────
+		function tokMsg(text, cls) { var el = $('tokmsg'); el.textContent = text; el.className = cls || ''; }
+		$('toksave').addEventListener('click', function () {
+			var v = $('tok').value.trim();
+			if (!v) { tokMsg('Paste the token first.', 'err'); return; }
+			token = v; store(K_TOKEN, v); $('tok').value = '';
+			tokMsg('Saved on this device. Tap Test connection to check it.', 'ok'); render();
+		});
+		$('tokforget').addEventListener('click', function () { token = ''; store(K_TOKEN, null); $('tok').value = ''; tokMsg('Token removed from this device.'); render(); });
+		$('toktest').addEventListener('click', function () {
+			if (!token) { tokMsg('Save a token first.', 'err'); return; }
+			tokMsg('Checking…');
+			fetch(API, { headers: headers(), cache: 'no-store' }).then(function (r) {
+				if (!r.ok) throw new Error(explain(r.status));
+				return r.json();
+			}).then(function (j) {
+				if (j.permissions && j.permissions.push === true) tokMsg('Connected with write access. You are ready to publish.', 'ok');
+				else if (j.permissions && j.permissions.push === false) tokMsg('Connected, but this token is read-only. Set Contents to Read and write.', 'err');
+				else tokMsg('Connected. Write access could not be confirmed, so publish a test hole to be sure.', 'ok');
+			}).catch(function (e) { tokMsg('Not connected: ' + ((e && e.message) || 'no connection') + '.', 'err'); });
+		});
+
+		if (!token) $('settings').open = true;
+		render();
+		loadRemote(false);
+	})();
+	</script>
+</body>
+</html>
