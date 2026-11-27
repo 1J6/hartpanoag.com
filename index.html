@@ -1,10 +1,10 @@
 <!DOCTYPE HTML>
-<html>
+<html lang="en">
 	<head>
 		<title>The Hartpanoag Classic</title>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-		<meta name="description" content="The Hartpanoag Classic: an annual 18-hole match play competition between Hartford Golf Club and Wampanoag Country Club in West Hartford, Connecticut. First annual edition: Sunday, September 13, 2026 at Wampanoag Country Club." />
+		<meta name="description" content="The Hartpanoag Classic: an annual 18-hole match play competition between Hartford Golf Club and Wampanoag Country Club in West Hartford, Connecticut. First annual edition: Sunday, November 29, 2026 at Wampanoag Country Club." />
 		<link rel="stylesheet" href="assets/css/main.css" />
 		<link rel="icon" type="image/jpeg" href="images/logo.jpg" />
 		<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png" />
@@ -55,7 +55,10 @@
 				-webkit-font-smoothing: antialiased;
 				text-rendering: optimizeLegibility;
 			}
-			p { hyphens: auto; }
+			html { scroll-behavior: smooth; }
+			@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+			/* Anchor links land with the section heading just below the fixed nav */
+			#wrapper > section, #wrapper > footer { scroll-margin-top: 52px; }
 			h1, h2, h3, h4, h5, h6 {
 				font-family: var(--font-display);
 				font-weight: 600;
@@ -254,7 +257,18 @@
 				cursor: pointer;
 				padding: 0;
 				flex-direction: column;
+				justify-content: center;
 				gap: 5px;
+				/* Reset the template's pill-button styling */
+				box-shadow: none;
+				border-radius: 0;
+				width: 24px;
+				min-width: 0;
+				max-width: none;
+				height: 52px;
+				line-height: 1;
+				overflow: visible;
+				flex-shrink: 0;
 			}
 			#nav-toggle span {
 				display: block;
@@ -341,6 +355,9 @@
 			@media (max-width: 1140px) {
 				#alert-banner { padding: 0.8em 1.2em; font-size: 0.9em; }
 			}
+
+			/* Hero fills the screen that is left under the nav and alert bar, so the button stays above the fold */
+			#banner.fullscreen { min-height: calc(100vh - 120px); }
 
 			/* Footer tweak */
 			#footer { background: var(--navy); color: #aaa; }
@@ -457,21 +474,21 @@
 
 		<!-- Top Navigation -->
 		<nav id="topnav">
-			<a href="#banner" class="site-title smooth-scroll-middle">
+			<a href="#top" class="site-title">
 				<img src="images/logo.jpg" alt="Hartpanoag Classic" style="height:38px; width:auto; vertical-align:middle; margin-right:0.6em; border-radius:2px;">The Hartpanoag Classic
 			</a>
 			<button id="nav-toggle" aria-label="Toggle menu">
 				<span></span><span></span><span></span>
 			</button>
 			<ul id="nav-menu">
-				<li><a href="#overview" class="smooth-scroll-middle">Overview</a></li>
-				<li><a href="#format" class="smooth-scroll-middle">Format</a></li>
-				<li><a href="#schedule" class="smooth-scroll-middle">Schedule</a></li>
-				<li><a href="#trophy" class="smooth-scroll-middle">Trophy</a></li>
-				<li><a href="#clubs" class="smooth-scroll-middle">The Clubs</a></li>
-				<li><a href="#history" class="smooth-scroll-middle">History</a></li>
-				<li><a href="#competitors" class="smooth-scroll-middle">Competitors</a></li>
-				<li><a href="#photos" class="smooth-scroll-middle">Photos</a></li>
+				<li><a href="#overview">Overview</a></li>
+				<li><a href="#format">Format</a></li>
+				<li><a href="#schedule">Schedule</a></li>
+				<li><a href="#trophy">Trophy</a></li>
+				<li><a href="#clubs">The Clubs</a></li>
+				<li><a href="#history">History</a></li>
+				<li><a href="#competitors">Competitors</a></li>
+				<li><a href="#photos">Photos</a></li>
 			</ul>
 		</nav>
 
@@ -481,7 +498,7 @@
 			<!-- Alert banner -->
 			<div id="alert-banner" role="alert">
 				<span class="alert-label">Tournament Update</span>
-				<p>Due to inclement weather, the Hartpanoag Classic will be postponed to a later date. All ticket purchases will still be valid for the new date. GOLF Channel will now be showing the Solheim Cup instead.</p>
+				<p>The Hartpanoag Classic will take place on Sunday, November 29th, with the first tee shots scheduled for 11:00 AM EST. All ticket sales from the original championship will be honored. TV coverage will air on ESPN+</p>
 			</div>
 
 			<!-- ═══════════════════════════════════════════
@@ -491,9 +508,9 @@
 				<div class="content">
 					<h1>The Hartpanoag Classic</h1>
 					<p class="major">Golf's Greatest Test. Two clubs. Two teams. Eighteen holes. One pair of chalices.</p>
-					<p>Hartford Golf Club meets Wampanoag Country Club in an 18-hole match play showdown to determine the champion of private golf in West Hartford. First annual edition: <strong>Sunday, September 13, 2026 &middot; 8:00 AM &middot; Wampanoag Country Club</strong>.</p>
+					<p>Hartford Golf Club meets Wampanoag Country Club in an 18-hole match play showdown to determine the champion of private golf in West Hartford. First annual edition: <strong>Sunday, November 29, 2026 &middot; 11:00 AM &middot; Wampanoag Country Club</strong>.</p>
 					<ul class="actions stacked">
-						<li><a href="#overview" class="button big wide smooth-scroll-middle">Learn More</a></li>
+						<li><a href="#overview" class="button big wide">Learn More</a></li>
 					</ul>
 				</div>
 				<div class="image">
@@ -508,10 +525,10 @@
 				<div class="content">
 					<h2>The Tournament</h2>
 					<p>The Hartpanoag Classic is an annual 18-hole match play competition where teams from <strong>Hartford Golf Club</strong> and <strong>Wampanoag Country Club</strong> face off to determine the champion of private golf in West Hartford.</p>
-					<p>The first annual Hartpanoag Classic will be held on <strong>Sunday, September 13, 2026</strong>, teeing off at <strong>8:00 AM at Wampanoag Country Club</strong>. Two teams of two members each will face off in a single 18-hole match in a battle of golf skill and pride, with hosting duties alternating between the clubs each year.</p>
+					<p>The first annual Hartpanoag Classic will be held on <strong>Sunday, November 29, 2026</strong>, teeing off at <strong>11:00 AM at Wampanoag Country Club</strong>. Two teams of two members each will face off in a single 18-hole match in a battle of golf skill and pride, with hosting duties alternating between the clubs each year.</p>
 				</div>
 				<div class="image">
-					<img src="images/spotlight01.jpg" alt="Golf course" />
+					<img src="images/spotlight01.jpg" loading="lazy" decoding="async" alt="Golf course" />
 				</div>
 			</section>
 
@@ -531,7 +548,7 @@
 					</ul>
 				</div>
 				<div class="image">
-					<img src="images/spotlight02.jpg" alt="Golf match play" />
+					<img src="images/spotlight02.jpg" loading="lazy" decoding="async" alt="Golf match play" />
 				</div>
 			</section>
 
@@ -541,7 +558,7 @@
 			<section class="wrapper style1 align-center" id="schedule">
 				<div class="inner">
 					<h2>Day of Schedule</h2>
-					<p>Sunday, September 13, 2026 at Wampanoag Country Club. A morning of competitive golf, camaraderie, and tradition.</p>
+					<p>Sunday, November 29, 2026 at Wampanoag Country Club. A day of competitive golf, camaraderie, and tradition.</p>
 					<div class="align-left">
 						<table class="schedule-table">
 							<thead>
@@ -552,24 +569,24 @@
 							</thead>
 							<tbody>
 								<tr>
-									<td class="time">7:30 AM</td>
+									<td class="time">10:30 AM</td>
 									<td>Breakfast sandwiches provided by the losing team of the previous year</td>
 								</tr>
 								<tr>
-									<td class="time">7:31 AM</td>
+									<td class="time">10:31 AM</td>
 									<td>Range and putting green warm-up</td>
 								</tr>
 								<tr>
-									<td class="time">8:00 AM</td>
+									<td class="time">11:00 AM</td>
 									<td><strong>The match tees off</strong> at Wampanoag Country Club</td>
 								</tr>
 								<tr>
-									<td class="time">~12:30 PM</td>
+									<td class="time">~3:30 PM</td>
 									<td>Presentation of the Championship Chalices</td>
 								</tr>
 								<tr>
-									<td class="time">12:45 PM</td>
-									<td>Lunch and drinks at Wampanoag Country Club</td>
+									<td class="time">3:45 PM</td>
+									<td>Food and drinks at Wampanoag Country Club</td>
 								</tr>
 							</tbody>
 						</table>
@@ -589,7 +606,7 @@
 					<p>Unlike traditional trophies that sit in a glass case, the Hartpanoag chalices belong to the winners — one for each member of the victorious team — to display, drink from, and defend until the following year's Classic.</p>
 				</div>
 				<div class="image">
-					<img src="images/spotlight03.jpg" alt="Trophy chalices" />
+					<img src="images/spotlight03.jpg" loading="lazy" decoding="async" alt="Trophy chalices" />
 				</div>
 			</section>
 
@@ -621,7 +638,7 @@
 			<section class="wrapper style1 align-center" id="history">
 				<div class="inner">
 					<h2>Tournament History</h2>
-					<p>The Hartpanoag Classic begins its storied history on Sunday, September 13, 2026 at Wampanoag Country Club. Results will be recorded here for posterity.</p>
+					<p>The Hartpanoag Classic begins its storied history on Sunday, November 29, 2026 at Wampanoag Country Club. Results will be recorded here for posterity.</p>
 					<div class="align-left">
 						<table class="results-table">
 							<thead>
@@ -665,7 +682,7 @@
 						<div class="competitors-grid">
 
 							<div class="competitor-card">
-								<img src="images/competitors/kevin-froeb.jpeg" alt="Kevin Froeb" />
+								<img src="images/competitors/kevin-froeb.jpeg" width="750" height="1000" loading="lazy" decoding="async" alt="Kevin Froeb" />
 								<div class="card-body">
 									<span class="club-badge">Hartford Golf Club</span>
 									<h3>Kevin Froeb</h3>
@@ -685,7 +702,7 @@
 							</div>
 
 							<div class="competitor-card">
-								<img src="images/competitors/james-regan.jpeg" alt="James Regan" />
+								<img src="images/competitors/james-regan.jpeg" width="750" height="1000" loading="lazy" decoding="async" alt="James Regan" />
 								<div class="card-body">
 									<span class="club-badge">Hartford Golf Club</span>
 									<h3>James Regan</h3>
@@ -714,7 +731,7 @@
 						<div class="competitors-grid">
 
 							<div class="competitor-card wamp">
-								<img src="images/competitors/jon-lis.jpeg" alt="Jon Lis" />
+								<img src="images/competitors/jon-lis.jpeg" width="750" height="1000" loading="lazy" decoding="async" alt="Jon Lis" />
 								<div class="card-body">
 									<span class="club-badge">Wampanoag CC</span>
 									<h3>Jon Lis</h3>
@@ -734,7 +751,7 @@
 							</div>
 
 							<div class="competitor-card wamp">
-								<img src="images/competitors/steve-morse.jpeg" alt="Steve Morse" />
+								<img src="images/competitors/steve-morse.jpeg" width="750" height="1000" loading="lazy" decoding="async" alt="Steve Morse" />
 								<div class="card-body">
 									<span class="club-badge">Wampanoag CC</span>
 									<h3>Steve Morse</h3>
@@ -766,6 +783,7 @@
 					<h2>Photos</h2>
 					<p>Photos from the Classic will appear here after the inaugural event.</p>
 				</div>
+				<!-- Gallery hidden until real photos exist. To restore: delete this line and the closing marker below, then swap in real images.
 				<div class="gallery style2 medium lightbox onscroll-fade-in">
 					<article>
 						<a href="images/gallery/fulls/01.jpg" class="image">
@@ -795,6 +813,7 @@
 						</div>
 					</article>
 				</div>
+				-->
 			</section>
 
 			<!-- ═══════════════════════════════════════════
