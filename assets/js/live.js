@@ -40,6 +40,7 @@
 			d.pars.push(int(raw.pars && raw.pars[i], 3, 6));
 			d.holes.push({
 				r: (h.r === 'hgc' || h.r === 'wamp' || h.r === 'halved') ? h.r : null,
+				c: typeof h.c === 'string' ? h.c.trim().slice(0, 280) : '',
 				s: { kf: int(s.kf, 1, 15), jr: int(s.jr, 1, 15), jl: int(s.jl, 1, 15), sm: int(s.sm, 1, 15) }
 			});
 		}
@@ -209,6 +210,179 @@
 		return s;
 	}
 
+	// ── Match story: commentary written from each hole's result, scores and the scorer's comment ──
+
+	function esc(str) {
+		return String(str).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; });
+	}
+	function scoreName(v, par) {
+		if (par === null || v === null) return null;
+		var diff = v - par;
+		return diff <= -3 ? 'albatross' : diff === -2 ? 'eagle' : diff === -1 ? 'birdie' : diff === 0 ? 'par' :
+			diff === 1 ? 'bogey' : diff === 2 ? 'double bogey' : diff === 3 ? 'triple bogey' : null;
+	}
+	function numArticle(v) { return (v === 8 || v === 11) ? 'an ' : 'a '; }
+	function withArticle(word) { return (/^[aeiou]/.test(word) ? 'an ' : 'a ') + word; }
+	function joinNames(ids) { return ids.map(function (id) { return PLAYERS[id].last; }).join(' and '); }
+	var pickCount = {};
+	// Rotates through phrasings per call site, so the same line never repeats back to back.
+	function pick(key, list) { var n = pickCount[key] || 0; pickCount[key] = n + 1; return list[n % list.length]; }
+	var NUM_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
+	function buildStory(d) {
+		pickCount = {};
+		var entries = [], lead = 0, pts = { hgc: 0, wamp: 0 }, played = 0, halved = 0;
+		var anyWinner = false, clinched = false, streakTeam = null, streak = 0;
+		var total = 0, i;
+		for (i = 0; i < 18; i++) if (d.holes[i].r) total++;
+
+		for (i = 0; i < 18; i++) {
+			var h = d.holes[i], par = d.pars[i];
+			if (!h.r) {
+				if (h.c) entries.push({ hole: i + 1, r: null, headline: 'From the course', text: '', tag: '', comment: h.c });
+				continue;
+			}
+			var prev = lead;
+			played++;
+			if (h.r === 'hgc') { pts.hgc++; lead++; } else if (h.r === 'wamp') { pts.wamp++; lead--; } else halved++;
+			if (h.r === 'halved') { streakTeam = null; streak = 0; }
+			else if (streakTeam === h.r) streak++;
+			else { streakTeam = h.r; streak = 1; }
+
+			var remaining = 18 - played;
+			var isLast = played === 18;
+			var a = best(h, 'hgc'), b = best(h, 'wamp');
+			var T = h.r === 'halved' ? null : TEAMS[h.r].short;
+			var leader = lead > 0 ? 'HGC' : 'WAMP', trailer = lead > 0 ? 'WAMP' : 'HGC';
+			var hi = Math.max(pts.hgc, pts.wamp), lo = Math.min(pts.hgc, pts.wamp), n = Math.abs(lead);
+			var text, tag = '';
+
+			// What happened on the hole
+			if (h.r !== 'halved') {
+				var w = h.r === 'hgc' ? a : b, l = h.r === 'hgc' ? b : a, other = h.r === 'hgc' ? 'WAMP' : 'HGC';
+				if (w.v !== null && l.v !== null && w.v < l.v) {
+					var nm = scoreName(w.v, par), many = w.who.length > 1, N = joinNames(w.who);
+					var numW = numArticle(w.v) + w.v, numL = numArticle(l.v) + l.v;
+					if (nm === 'birdie' || nm === 'eagle' || nm === 'albatross') {
+						var A = withArticle(nm), cap = A.charAt(0).toUpperCase() + A.slice(1);
+						text = pick('p1', [
+							N + (many ? ' both pour in ' : ' pours in ') + A + ' and ' + other + '’s ' + l.v + ' is not enough.',
+							cap + ' from ' + N + '! ' + other + ' can only answer with ' + numL + '.',
+							N + (many ? ' both make ' : ' makes ') + A + ' to take the hole from ' + other + ', who post ' + numL + '.'
+						]);
+						tag = nm;
+					} else if (nm === 'par') {
+						text = pick('p2', [
+							'A steady par from ' + N + ' is enough as ' + other + ' slip to ' + numL + '.',
+							N + (many ? ' both make' : ' makes') + ' par and ' + other + ' cannot match it, carding ' + numL + '.',
+							'Par wins the hole for ' + N + '. ' + other + ' can do no better than ' + numL + '.'
+						]);
+					} else if (nm) {
+						text = pick('p3', [
+							'Not pretty, but it counts. ' + N + '’s ' + nm + ' beats ' + other + '’s ' + l.v + '.',
+							N + (many ? ' win' : ' wins') + ' a scrappy hole with ' + withArticle(nm) + ' as ' + other + ' take ' + l.v + '.'
+						]);
+					} else {
+						text = pick('p4', [
+							N + (many ? ' both card ' : ' cards ') + numW + ' to beat ' + other + '’s best of ' + l.v + '.',
+							N + '’s ' + w.v + ' takes the hole. ' + other + ' can do no better than ' + numL + '.'
+						]);
+					}
+				} else {
+					text = pick('p5', [T + ' take the hole.', 'The hole goes to ' + T + '.']);
+				}
+			} else if (a.v !== null && b.v !== null && a.v === b.v) {
+				var hn = scoreName(a.v, par);
+				if (hn === 'par') text = pick('p6', ['Pars all round. Nobody gives an inch.', 'Par meets par and the standoff continues.', 'Two pars, no damage done.']);
+				else if (hn === 'birdie' || hn === 'eagle') {
+					text = pick('p7', [hn.charAt(0).toUpperCase() + hn.slice(1) + ' answers ' + hn + '! The hole is halved.', 'Both sides make ' + hn + ' and the hole is still halved.']);
+					tag = hn + 's';
+				}
+				else if (hn) text = pick('p8', ['Matching ' + (hn === 'bogey' ? 'bogeys' : hn + 's') + '. Both sides will want that one back.', 'A scrappy half in ' + (hn === 'bogey' ? 'bogeys' : hn + 's') + '.']);
+				else text = 'Both sides post ' + numArticle(a.v) + a.v + ' and the hole is halved.';
+			} else {
+				text = pick('p9', ['The hole is halved.', 'Honors even on this one.']);
+			}
+
+			// Where the match stands
+			var toPlay = remaining > 0 ? ' with ' + remaining + ' to play' : '';
+			if (isLast) {
+				text += lead === 0 ? ' The match finishes level at ' + hi + '–' + lo + '.' :
+					' ' + leader + ' win it ' + hi + '–' + lo + ', and the chalices go to ' + TEAMS[lead > 0 ? 'hgc' : 'wamp'].name + '.';
+			} else {
+				text += lead === 0 ? ' All square at ' + hi + '–' + lo + toPlay + '.' : ' ' + leader + ' lead ' + hi + '–' + lo + toPlay + '.';
+				if (remaining <= 3 && n <= remaining) {
+					text += lead === 0 ? pick('p10', [' This one is going to the wire.', ' It could not be tighter.'])  :
+						n === remaining ? ' ' + trailer + ' must win every hole left just to tie.' :
+						pick('p11', [' ' + trailer + ' are running out of holes.', ' The chalices are still up for grabs.']);
+				}
+			}
+
+			// Headline
+			var headline, justClinched = !clinched && !isLast && n > remaining;
+			if (justClinched) clinched = true;
+			if (isLast) headline = lead === 0 ? 'Honors even after 18' : leader + ' win the Hartpanoag Classic';
+			else if (justClinched) headline = pick('p12', [leader + ' cannot be caught', 'Out of reach: ' + leader + ' clinch it']);
+			else if (h.r === 'halved') {
+				headline = lead === 0 ? pick('p13', ['Nothing between them', 'Still deadlocked', 'Neither side blinks'])  :
+					pick('p14', [leader + ' hold firm', 'No change: ' + leader + ' stay ' + n + ' UP', trailer + ' cannot find a way through']);
+			}
+			else if (streak >= 3) headline = pick('p15', [(NUM_WORDS[streak] || streak) + ' in a row for ' + T, T + ' are on a run: ' + streak + ' straight']);
+			else if (prev === 0 && !anyWinner) headline = pick('p16', [T + ' draw first blood', 'First strike to ' + T]);
+			else if (prev === 0) headline = pick('p17', [T + ' take the lead', T + ' edge in front', T + ' nose ahead']);
+			else if (lead === 0) headline = pick('p18', ['All square!', T + ' level the match', 'Back to all square']);
+			else if (n > Math.abs(prev)) headline = pick('p19', [T + ' go ' + n + ' UP', T + ' stretch the lead', 'The gap grows to ' + n]);
+			else headline = pick('p20', [T + ' claw one back', T + ' chip away at the lead', 'The lead is cut to ' + n]);
+			if (h.r !== 'halved') anyWinner = true;
+
+			entries.push({ hole: i + 1, r: h.r, headline: headline, text: text, tag: tag, comment: h.c });
+		}
+
+		// Opening paragraph
+		var lede = '';
+		if (played > 0) {
+			var top = Math.max(pts.hgc, pts.wamp), bot = Math.min(pts.hgc, pts.wamp), who = lead > 0 ? 'HGC' : 'WAMP';
+			var halvedTxt = halved === 0 ? '' : ' ' + (NUM_WORDS[halved] || halved) + (halved === 1 ? ' hole has' : ' holes have') + ' been halved.';
+			if (played === 18) {
+				lede = (lead === 0 ? 'The Hartpanoag Classic finishes level at ' + top + '–' + bot + '.' : who + ' win the Hartpanoag Classic, ' + top + '–' + bot + '.') +
+					(halved ? ' ' + (NUM_WORDS[halved] || halved) + (halved === 1 ? ' hole was' : ' holes were') + ' halved.' : '');
+			} else {
+				lede = 'Through ' + played + (played === 1 ? ' hole' : ' holes') + ', ' +
+					(lead === 0 ? 'the match is all square at ' + top + '–' + bot + '.' : who + ' lead ' + top + '–' + bot + '.') + halvedTxt +
+					(streak >= 2 ? ' ' + TEAMS[streakTeam].short + ' have won the last ' + streak + ' holes.' : '') +
+					(clinched ? ' ' + who + ' can no longer be caught.' : ' ' + (NUM_WORDS[18 - played] || (18 - played)) + (18 - played === 1 ? ' hole remains.' : ' holes remain.'));
+			}
+		}
+		entries.reverse();   // newest first
+		return { lede: lede, entries: entries };
+	}
+
+	var storyOpen = false, STORY_SHOWN = 4;
+
+	function storyBlock(d) {
+		var st = buildStory(d);
+		if (!st.entries.length) return '';
+		var s = '<div class="live-h"><span>Match Story</span><span class="live-legend"><span>Newest first</span></span></div>';
+		if (st.lede) s += '<p class="story-lede">' + esc(st.lede) + '</p>';
+		s += '<div class="story">';
+		for (var i = 0; i < st.entries.length; i++) {
+			var e = st.entries[i];
+			s += '<div class="story-item"' + (!storyOpen && i >= STORY_SHOWN ? ' hidden' : '') + '>' +
+				'<div class="story-badge ' + (e.r || 'none') + '" aria-hidden="true">' + e.hole + '</div><div class="story-main">' +
+				'<p class="story-head"><span class="story-hole">Hole ' + e.hole + '</span>' + esc(e.headline) +
+				(e.tag ? '<span class="story-tag">' + esc(e.tag) + '</span>' : '') + '</p>' +
+				(e.text ? '<p class="story-text">' + esc(e.text) + '</p>' : '') +
+				(e.comment ? '<p class="story-quote">' + esc(e.comment) + '</p>' : '') +
+				'</div></div>';
+		}
+		s += '</div>';
+		if (st.entries.length > STORY_SHOWN) {
+			s += '<button type="button" class="story-more" id="story-more">' +
+				(storyOpen ? 'Show fewer updates' : 'Show all ' + st.entries.length + ' updates') + '</button>';
+		}
+		return s;
+	}
+
 	function pillText(sum) {
 		if (sum.state === 'pre') return 'Scoring begins Sunday, November 29 at 11:00 AM EST';
 		if (sum.state === 'final') return 'Final';
@@ -221,7 +395,7 @@
 		root.setAttribute('data-state', sum.state);
 		var width = body.clientWidth || 600;
 		var html = '<div class="live-pill" role="status"><i class="live-dot"></i><span id="live-pill-text"></span></div>' +
-			scoreboard(sum) + strip(d, sum) + flowChart(sum, width) + scorecard(d, sum) +
+			scoreboard(sum) + strip(d, sum) + storyBlock(d) + flowChart(sum, width) + scorecard(d, sum) +
 			'<p class="live-note" id="live-note" hidden></p><p class="live-foot" id="live-foot"></p>';
 		body.innerHTML = html;
 		tipEl = null;
@@ -233,6 +407,8 @@
 			if (!isNaN(t)) foot = 'Last update ' + t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. ' + foot;
 		}
 		document.getElementById('live-foot').textContent = foot;
+		var more = document.getElementById('story-more');
+		if (more) more.addEventListener('click', function () { storyOpen = !storyOpen; render(); });
 		bindTips(d, sum);
 	}
 

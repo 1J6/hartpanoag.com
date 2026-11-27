@@ -60,6 +60,9 @@
 		label { display: block; font-size: 14px; font-weight: 600; margin: 14px 0 4px; }
 		input[type="password"], input[type="text"] { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; color: var(--ink); }
 		.help { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+		textarea { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; color: var(--ink); resize: vertical; }
+		.clabel { margin-top: 0; }
+		.chelp { margin: 4px 0 14px; }
 		.help ol { padding-left: 1.2em; margin: 6px 0; }
 		.btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 		#tokmsg { font-size: 13px; margin-top: 8px; min-height: 1.3em; }
@@ -96,6 +99,9 @@
 				<button type="button" data-r="halved" class="halved">Halved</button>
 				<button type="button" data-r="wamp" class="wamp">WAMP wins</button>
 			</div>
+			<label for="comment" class="clabel">Comment for the match story (optional)</label>
+			<textarea id="comment" rows="3" maxlength="280" placeholder="e.g. Regan holes a 30-footer from the fringe"></textarea>
+			<p class="help chelp">Shown on the website under this hole, next to the automatic commentary.</p>
 			<button type="button" class="primary" id="publish">Publish</button>
 			<div class="rowbtns">
 				<button type="button" class="quiet" id="clearhole">Clear this hole</button>
@@ -155,7 +161,7 @@
 		// ── State ──────────────────────────────────────────
 		function blank() {
 			var d = { version: 1, updated: null, note: '', pars: [], holes: [] };
-			for (var i = 0; i < 18; i++) { d.pars.push(null); d.holes.push({ s: { kf: null, jr: null, jl: null, sm: null }, r: null }); }
+			for (var i = 0; i < 18; i++) { d.pars.push(null); d.holes.push({ s: { kf: null, jr: null, jl: null, sm: null }, r: null, c: '' }); }
 			return d;
 		}
 		function int(v, lo, hi) { return (typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= lo && v <= hi) ? v : null; }
@@ -168,6 +174,7 @@
 				var h = (raw.holes && raw.holes[i]) || {}, s = h.s || {};
 				d.pars[i] = int(raw.pars && raw.pars[i], 3, 6);
 				d.holes[i].r = (h.r === 'hgc' || h.r === 'wamp' || h.r === 'halved') ? h.r : null;
+				d.holes[i].c = typeof h.c === 'string' ? h.c.slice(0, 280) : '';
 				for (var k = 0; k < IDS.length; k++) d.holes[i].s[IDS[k]] = int(s[IDS[k]], 1, 15);
 			}
 			return d;
@@ -269,6 +276,8 @@
 			$('publish').textContent = busy ? 'Publishing…' : (i < 17 ? 'Publish and go to hole ' + (i + 2) : 'Publish final hole');
 			$('publish').disabled = busy; $('publishstay').disabled = busy;
 			if ($('note') !== document.activeElement) $('note').value = d.note;
+			if ($('comment') !== document.activeElement || $('comment').getAttribute('data-hole') !== String(i)) $('comment').value = h.c || '';
+			$('comment').setAttribute('data-hole', i);
 			if (!busy) idleSync();
 		}
 		function btn(text, act, id, label) {
@@ -304,7 +313,10 @@
 			h.r = h.r === r ? null : r; touch();
 		});
 		$('clearhole').addEventListener('click', function () {
-			state.data.holes[state.sel] = { s: { kf: null, jr: null, jl: null, sm: null }, r: null }; touch();
+			state.data.holes[state.sel] = { s: { kf: null, jr: null, jl: null, sm: null }, r: null, c: '' }; $('comment').value = ''; touch();
+		});
+		$('comment').addEventListener('input', function () {
+			state.data.holes[state.sel].c = this.value.slice(0, 280); state.dirty = true; persist(); idleSync();
 		});
 		$('note').addEventListener('input', function () { state.data.note = this.value.slice(0, 200); state.dirty = true; persist(); idleSync(); });
 		$('publish').addEventListener('click', function () { publish(true); });
