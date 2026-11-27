@@ -65,8 +65,8 @@
 		.chelp { margin: 4px 0 14px; }
 		.help ol { padding-left: 1.2em; margin: 6px 0; }
 		.btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-		#tokmsg { font-size: 13px; margin-top: 8px; min-height: 1.3em; }
-		#tokmsg.err { color: var(--bad); } #tokmsg.ok { color: var(--ok); }
+		#tokmsg, .msg { font-size: 13px; margin-top: 8px; min-height: 1.3em; }
+		#tokmsg.err, .msg.err { color: var(--bad); } #tokmsg.ok, .msg.ok { color: var(--ok); }
 		hr { border: 0; border-top: 1px solid var(--rule); margin: 18px 0; }
 	</style>
 </head>
@@ -99,9 +99,9 @@
 				<button type="button" data-r="halved" class="halved">Halved</button>
 				<button type="button" data-r="wamp" class="wamp">WAMP wins</button>
 			</div>
-			<label for="comment" class="clabel">Comment for the match story (optional)</label>
-			<textarea id="comment" rows="3" maxlength="280" placeholder="e.g. Regan holes a 30-footer from the fringe"></textarea>
-			<p class="help chelp">Shown on the website under this hole, next to the automatic commentary.</p>
+			<label for="comment" class="clabel">Private notes for the story writer (optional)</label>
+			<textarea id="comment" rows="3" maxlength="280" placeholder="e.g. regan 30 footer from the fringe, lis three putt"></textarea>
+			<p class="help chelp">Never shown on the website. Claude turns these notes and the scores into the story line for this hole.</p>
 			<button type="button" class="primary" id="publish">Publish</button>
 			<div class="rowbtns">
 				<button type="button" class="quiet" id="clearhole">Clear this hole</button>
@@ -131,6 +131,24 @@
 			</div>
 
 			<hr />
+			<label for="aikey">Claude API key for the match story (optional)</label>
+			<input type="password" id="aikey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..." />
+			<div class="btnrow">
+				<button type="button" id="aisave">Save on this device</button>
+				<button type="button" id="aitest">Write a test line</button>
+				<button type="button" id="aiforget" class="danger">Forget</button>
+			</div>
+			<div id="aimsg" class="msg" role="status"></div>
+			<div class="help">
+				With a key saved, each Publish first asks Claude to write that hole's story line from the scores and your private notes. The notes are sent to Anthropic for that and are never published. Without a key, or if the call fails, the website writes its standard commentary instead.
+				<ol>
+					<li>Sign in at console.anthropic.com and add a small credit balance under Billing.</li>
+					<li>Open API keys, create a key, and paste it above.</li>
+				</ol>
+				The key is stored only in this browser and is sent only to api.anthropic.com.
+			</div>
+
+			<hr />
 			<label for="note">Note shown under the scoreboard (optional)</label>
 			<input type="text" id="note" maxlength="200" placeholder="e.g. Frost delay, play resumes at 11:30" />
 			<p class="help">Published with the next Publish tap.</p>
@@ -150,7 +168,7 @@
 
 		var OWNER = '1J6', REPO = 'hartpanoag.com', BRANCH = 'main', PATH = 'live/scores.json';
 		var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
-		var K_STATE = 'hartpanoag-scoring-state', K_TOKEN = 'hartpanoag-scoring-token';
+		var K_STATE = 'hartpanoag-scoring-state', K_TOKEN = 'hartpanoag-scoring-token', K_AI = 'hartpanoag-scoring-claude-key';
 		var TEAMS = [
 			{ id: 'hgc',  name: 'Hartford Golf Club',     short: 'HGC',  players: [['kf', 'Kevin Froeb'], ['jr', 'James Regan']] },
 			{ id: 'wamp', name: 'Wampanoag Country Club', short: 'WAMP', players: [['jl', 'Jon Lis'], ['sm', 'Steve Morse']] }
@@ -161,7 +179,7 @@
 		// ── State ──────────────────────────────────────────
 		function blank() {
 			var d = { version: 1, updated: null, note: '', pars: [], holes: [] };
-			for (var i = 0; i < 18; i++) { d.pars.push(null); d.holes.push({ s: { kf: null, jr: null, jl: null, sm: null }, r: null, c: '' }); }
+			for (var i = 0; i < 18; i++) { d.pars.push(null); d.holes.push({ s: { kf: null, jr: null, jl: null, sm: null }, r: null, c: '', n: '', nk: '' }); }
 			return d;
 		}
 		function int(v, lo, hi) { return (typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= lo && v <= hi) ? v : null; }
@@ -175,6 +193,8 @@
 				d.pars[i] = int(raw.pars && raw.pars[i], 3, 6);
 				d.holes[i].r = (h.r === 'hgc' || h.r === 'wamp' || h.r === 'halved') ? h.r : null;
 				d.holes[i].c = typeof h.c === 'string' ? h.c.slice(0, 280) : '';
+				d.holes[i].n = typeof h.n === 'string' ? h.n.slice(0, 600) : '';
+				d.holes[i].nk = typeof h.nk === 'string' ? h.nk : '';
 				for (var k = 0; k < IDS.length; k++) d.holes[i].s[IDS[k]] = int(s[IDS[k]], 1, 15);
 			}
 			return d;
@@ -190,10 +210,12 @@
 			} catch (e) {}
 		})();
 		var token = read(K_TOKEN) || '';
+		var aiKey = read(K_AI) || '';
 		var busy = false;
 
+		var changeSeq = 0;   // bumped on every edit and publish, so a slow load can tell it has been overtaken
 		function persist() { store(K_STATE, JSON.stringify(state)); }
-		function touch() { state.dirty = true; persist(); render(); }
+		function touch() { changeSeq++; state.dirty = true; persist(); render(); }
 
 		// ── Scoring logic ──────────────────────────────────
 		function best(h, team) {
@@ -313,12 +335,12 @@
 			h.r = h.r === r ? null : r; touch();
 		});
 		$('clearhole').addEventListener('click', function () {
-			state.data.holes[state.sel] = { s: { kf: null, jr: null, jl: null, sm: null }, r: null, c: '' }; $('comment').value = ''; touch();
+			state.data.holes[state.sel] = { s: { kf: null, jr: null, jl: null, sm: null }, r: null, c: '', n: '', nk: '' }; $('comment').value = ''; touch();
 		});
 		$('comment').addEventListener('input', function () {
-			state.data.holes[state.sel].c = this.value.slice(0, 280); state.dirty = true; persist(); idleSync();
+			state.data.holes[state.sel].c = this.value.slice(0, 280); changeSeq++; state.dirty = true; persist(); idleSync();
 		});
-		$('note').addEventListener('input', function () { state.data.note = this.value.slice(0, 200); state.dirty = true; persist(); idleSync(); });
+		$('note').addEventListener('input', function () { state.data.note = this.value.slice(0, 200); changeSeq++; state.dirty = true; persist(); idleSync(); });
 		$('publish').addEventListener('click', function () { publish(true); });
 		$('publishstay').addEventListener('click', function () { publish(false); });
 		$('reset').addEventListener('click', function () {
@@ -359,24 +381,184 @@
 			return fetch(API + '/contents/' + PATH, { method: 'PUT', headers: headers(), body: JSON.stringify(bodyObj) });
 		}
 
+		// ── Match story writer (Claude) ────────────────────
+		// The scorer's notes stay on this device. They are sent to the Claude API together with the
+		// hole's facts, and only the line Claude writes back is published to the website.
+		var AI_URL = 'https://api.anthropic.com/v1/messages', AI_MODEL = 'claude-opus-5-5';
+		var AI_TIMEOUT_MS = 25000, AI_MAX_PER_PUBLISH = 4;
+		var STORY_SYSTEM = [
+			'You write the live Match Story for the Hartpanoag Classic, a friendly 18-hole fourball match between two-man teams from Hartford Golf Club (HGC: Kevin Froeb and James Regan) and Wampanoag Country Club (WAMP: Jon Lis and Steve Morse), played at Wampanoag Country Club in West Hartford, Connecticut. Scoring: on each hole the team with the lower best ball wins one point, a halved hole scores nothing, and all 18 holes are played. The four players are friends, and the tournament website treats their match with mock-major grandeur. The readers are their friends and family following along on their phones.',
+			'',
+			'Each request gives you the facts of one hole as JSON. Write that hole\'s entry: two or three sentences, 60 words at most, in the voice of an excitable golf broadcaster who is in on the joke. Make it thrilling and fun, with vivid verbs, a little affectionate ribbing, and real tension when the match is close or late.',
+			'',
+			'The facts are the only source of truth. Say who won the hole or that it was halved, and where the match stands, exactly as given. Do not invent shots, distances, clubs, weather, quotes or any event that is not in the facts or the notes. When the notes are empty, build the drama from the scores and the match situation alone.',
+			'',
+			'scorer_private_notes is the on-course scorer\'s private shorthand. It is your raw material for color and it is never shown to readers, so retell what it describes in your own words, do not quote it, and do not mention that notes or a scorer exist. If a note is crude or harsh about someone, keep the teasing good-natured.',
+			'',
+			'recent_entries are the lines already published. Continue the story from them and avoid reusing their phrasing or their opening words.',
+			'',
+			'Refer to players by surname and to the teams as HGC and WAMP. Reply with the entry only, as plain prose: no headline, no hole label, no markdown, no emoji, and no quotation marks around the entry.'
+		].join('\n');
+
+		// Running match state after each hole, in hole order.
+		function standings() {
+			var out = [], hgc = 0, wamp = 0, played = 0, streakTeam = null, streak = 0;
+			for (var i = 0; i < 18; i++) {
+				var r = state.data.holes[i].r, before = hgc - wamp;
+				if (r) {
+					played++;
+					if (r === 'hgc') hgc++; else if (r === 'wamp') wamp++;
+					if (r === 'halved') { streakTeam = null; streak = 0; }
+					else if (streakTeam === r) streak++;
+					else { streakTeam = r; streak = 1; }
+				}
+				out.push({ hgc: hgc, wamp: wamp, played: played, before: before, streakTeam: r ? streakTeam : null, streak: r ? streak : 0 });
+			}
+			return out;
+		}
+		function standText(hgc, wamp) {
+			return hgc === wamp ? 'All square at ' + hgc + '-' + wamp : (hgc > wamp ? 'HGC lead ' + hgc + '-' + wamp : 'WAMP lead ' + wamp + '-' + hgc);
+		}
+		// Everything a story line depends on. When this changes, the line is stale and gets rewritten.
+		function inputKey(i, st) {
+			var h = state.data.holes[i], t = (st || standings())[i];
+			return JSON.stringify([h.r, h.s.kf, h.s.jr, h.s.jl, h.s.sm, state.data.pars[i], h.c || '', t.hgc, t.wamp]);
+		}
+		function holeFacts(i, st) {
+			var h = state.data.holes[i], t = st[i], scores = {}, recent = [];
+			TEAMS.forEach(function (team) {
+				team.players.forEach(function (p) { scores[p[1] + ' (' + team.short + ')'] = h.s[p[0]] === null ? 'no score recorded' : h.s[p[0]]; });
+			});
+			for (var k = i - 1; k >= 0 && recent.length < 3; k--) if (state.data.holes[k].n) recent.unshift('Hole ' + (k + 1) + ': ' + state.data.holes[k].n);
+			var facts = {
+				hole: i + 1,
+				par: state.data.pars[i] === null ? 'unknown' : state.data.pars[i],
+				result: h.r === 'hgc' ? 'HGC won the hole' : h.r === 'wamp' ? 'WAMP won the hole' : h.r === 'halved' ? 'The hole was halved' : 'Not played yet; this is an update from the course',
+				scores: scores,
+				best_ball: { HGC: best(h, TEAMS[0]), WAMP: best(h, TEAMS[1]) },
+				scorer_private_notes: h.c || '',
+				recent_entries: recent
+			};
+			if (h.r) {
+				var left = 18 - t.played, lead = Math.abs(t.hgc - t.wamp);
+				facts.match_before_this_hole = t.before === 0 ? 'All square' : (t.before > 0 ? 'HGC' : 'WAMP') + ' led by ' + Math.abs(t.before);
+				facts.match_after_this_hole = standText(t.hgc, t.wamp);
+				facts.holes_played = t.played;
+				facts.holes_remaining = left;
+				if (t.streak >= 2) facts.streak = (t.streakTeam === 'hgc' ? 'HGC' : 'WAMP') + ' have won ' + t.streak + ' holes in a row';
+				if (left === 0) facts.final = lead === 0 ? 'The match is over and finishes tied' : 'The match is over: ' + (t.hgc > t.wamp ? 'HGC' : 'WAMP') + ' win the Hartpanoag Classic and the Championship Chalices';
+				else if (lead > left) facts.clinched = (t.hgc > t.wamp ? 'HGC' : 'WAMP') + ' can no longer be caught';
+			} else {
+				var last = i > 0 ? st[i - 1] : { hgc: 0, wamp: 0 };
+				facts.match_standing = standText(last.hgc, last.wamp);
+			}
+			return facts;
+		}
+
+		function aiExplain(status, detail) {
+			if (status === 401) return 'the Claude API key was rejected';
+			if (status === 403) return 'the Claude API key is not allowed to do this';
+			if (status === 429) return 'the Claude API rate limit was reached';
+			if (status === 529 || status >= 500) return 'the Claude API is busy';
+			return detail ? String(detail).slice(0, 140) : 'the Claude API returned error ' + status;
+		}
+		// One Messages API call. `full` adds the refusal fallback; the plain form is the retry if that request cannot be sent.
+		function aiRequest(facts, full) {
+			var headers = {
+				'Content-Type': 'application/json',
+				'x-api-key': aiKey,
+				'anthropic-version': '2026-10-21',
+				'anthropic-dangerous-direct-browser-access': 'true'   // this page runs in the key owner's own browser
+			};
+			var body = {
+				model: AI_MODEL,
+				max_tokens: 4096,
+				output_config: { effort: 'low' },   // a two-sentence entry; keeps the wait on the course short
+				system: STORY_SYSTEM,
+				messages: [{ role: 'user', content: JSON.stringify(facts, null, 1) }]
+			};
+			if (full) { headers['anthropic-beta'] = 'server-side-fallback-2026-07-01'; body.fallbacks = 'default'; }
+			var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, AI_TIMEOUT_MS);
+			return fetch(AI_URL, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: ctl.signal }).then(function (r) {
+				return r.json().catch(function () { return {}; }).then(function (j) {
+					clearTimeout(timer);
+					if (!r.ok) { var err = new Error(aiExplain(r.status, j && j.error && j.error.message)); err.status = r.status; throw err; }
+					if (j.stop_reason === 'refusal') throw new Error('Claude declined to write this line');
+					var text = (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join(' ');
+					text = text.replace(/\s+/g, ' ').trim().replace(/^["“]+|["”]+$/g, '').trim();
+					if (!text) throw new Error('Claude returned an empty line');
+					return text.slice(0, 600);
+				});
+			}, function (e) {
+				clearTimeout(timer);
+				var err = new Error(e && e.name === 'AbortError' ? 'the story writer timed out' : 'no connection to the Claude API');
+				err.network = !(e && e.name === 'AbortError');
+				throw err;
+			});
+		}
+		function writeStory(facts) {
+			return aiRequest(facts, true).catch(function (e) {
+				// If the request with the fallback option could not be sent or was rejected as malformed, try the plain form once.
+				if (e.network || e.status === 400) return aiRequest(facts, false);
+				throw e;
+			});
+		}
+
+		// Brings story lines up to date before a publish. Resolves with a short status note; never rejects.
+		function refreshStory() {
+			var st = standings(), stale = [], i, h;
+			for (i = 0; i < 18; i++) {
+				h = state.data.holes[i];
+				if (!h.r && !h.c) { h.n = ''; h.nk = ''; continue; }
+				if (h.nk !== inputKey(i, st)) stale.push(i);
+			}
+			// Selected hole first, then the rest in order.
+			stale.sort(function (a, b) { return (a === state.sel ? -1 : 0) - (b === state.sel ? -1 : 0) || a - b; });
+			if (!stale.length) return Promise.resolve('');
+			var drop = function (idx) { state.data.holes[idx].n = ''; state.data.holes[idx].nk = ''; };   // a stale line must not stay up
+			if (!aiKey) { stale.forEach(drop); return Promise.resolve(''); }
+			var now = stale.slice(0, AI_MAX_PER_PUBLISH), fails = [];
+			stale.slice(AI_MAX_PER_PUBLISH).forEach(drop);
+			setSync('Writing the match story…');
+			return Promise.all(now.map(function (idx) {
+				var key = inputKey(idx, st);
+				return writeStory(holeFacts(idx, st)).then(
+					function (text) { state.data.holes[idx].n = text; state.data.holes[idx].nk = key; },
+					function (e) { drop(idx); fails.push((e && e.message) || 'unknown problem'); }
+				);
+			})).then(function () {
+				persist();
+				return fails.length ? ' Story line not written (' + fails[0] + '), so the site shows its standard commentary for that hole.' : ' Story updated.';
+			});
+		}
+		// What goes to the website: everything except the private notes and bookkeeping.
+		function publicData() {
+			var d = JSON.parse(JSON.stringify(state.data));
+			d.holes.forEach(function (h) { delete h.c; delete h.nk; });
+			return d;
+		}
+
 		function publish(advance) {
 			if (busy) return;
 			if (!token) { $('settings').open = true; $('tok').focus(); setSync('Add the GitHub token first. See Setup and tools.', 'err'); return; }
-			busy = true; render(); setSync('Publishing…');
-			state.data.updated = new Date().toISOString(); persist();
-			var sum = summary();
-			var message = 'Live scoring: HGC ' + sum.hgc + ', WAMP ' + sum.wamp + ', thru ' + sum.thru;
-			var content = JSON.stringify(state.data) + '\n';
-			var attempt = function () { return getFile().then(function (f) { return putFile(content, f.sha, message); }); };
-			attempt().then(function (r) {
-				if (r.status === 409 || r.status === 422) return attempt();   // file changed underneath us: refetch and retry once
-				return r;
-			}).then(function (r) {
-				if (!r.ok) throw new Error(explain(r.status));
-				state.dirty = false;
-				if (advance && state.sel < 17) state.sel++;
-				persist(); busy = false; render();
-				setSync('Published at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. The website shows it within about a minute.', 'ok');
+			busy = true; changeSeq++; render();
+			refreshStory().then(function (storyNote) {
+				setSync('Publishing…');
+				state.data.updated = new Date().toISOString(); persist();
+				var sum = summary();
+				var message = 'Live scoring: HGC ' + sum.hgc + ', WAMP ' + sum.wamp + ', thru ' + sum.thru;
+				var content = JSON.stringify(publicData()) + '\n';
+				var attempt = function () { return getFile().then(function (f) { return putFile(content, f.sha, message); }); };
+				return attempt().then(function (r) {
+					if (r.status === 409 || r.status === 422) return attempt();   // file changed underneath us: refetch and retry once
+					return r;
+				}).then(function (r) {
+					if (!r.ok) throw new Error(explain(r.status));
+					state.dirty = false;
+					if (advance && state.sel < 17) state.sel++;
+					persist(); busy = false; render();
+					setSync('Published at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. The website shows it within about a minute.' + storyNote, /not written/.test(storyNote) ? 'warn' : 'ok');
+				});
 			}).catch(function (e) {
 				busy = false; render();
 				var why = (e && e.message) || 'network problem';
@@ -387,14 +569,48 @@
 
 		function loadRemote(force) {
 			if (state.dirty && !force) { render(); return; }
+			var startedAt = changeSeq;
 			var source = token
 				? getFile().then(function (f) { return f.data; })
 				: fetch('../' + PATH + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
 			source.then(function (data) {
-				if (data) { state.data = normalize(data); state.dirty = false; persist(); }
+				if (!force && (startedAt !== changeSeq || busy)) return;   // the scorer has entered something since: keep it
+				if (data) {
+					// Private notes never leave this device, so keep the local ones when adopting the published scores.
+					var fresh = normalize(data), i;
+					for (i = 0; i < 18; i++) fresh.holes[i].c = state.data.holes[i].c || '';
+					state.data = fresh;
+					var st = standings();
+					for (i = 0; i < 18; i++) fresh.holes[i].nk = fresh.holes[i].n ? inputKey(i, st) : '';
+					state.dirty = false; persist();
+				}
 				render();
 			}).catch(function (e) { render(); if (token) setSync('Could not load published scores: ' + ((e && e.message) || 'no connection') + '.', 'err'); });
 		}
+
+		// ── Claude API key ─────────────────────────────────
+		function aiMsg(text, cls) { var el = $('aimsg'); el.textContent = text; el.className = 'msg ' + (cls || ''); }
+		$('aisave').addEventListener('click', function () {
+			var v = $('aikey').value.trim();
+			if (!v) { aiMsg('Paste the key first.', 'err'); return; }
+			aiKey = v; store(K_AI, v); $('aikey').value = '';
+			aiMsg('Saved on this device. Tap Write a test line to check it.', 'ok');
+		});
+		$('aiforget').addEventListener('click', function () { aiKey = ''; store(K_AI, null); $('aikey').value = ''; aiMsg('Key removed from this device.'); });
+		$('aitest').addEventListener('click', function () {
+			if (!aiKey) { aiMsg('Save a key first.', 'err'); return; }
+			aiMsg('Asking Claude for a sample line…');
+			writeStory({
+				hole: 7, par: 3, result: 'HGC won the hole',
+				scores: { 'Kevin Froeb (HGC)': 4, 'James Regan (HGC)': 2, 'Jon Lis (WAMP)': 3, 'Steve Morse (WAMP)': 4 },
+				best_ball: { HGC: 2, WAMP: 3 },
+				scorer_private_notes: 'regan 20 footer, lis left his short',
+				recent_entries: [],
+				match_before_this_hole: 'All square', match_after_this_hole: 'HGC lead 3-2', holes_played: 7, holes_remaining: 11,
+				note_to_writer: 'This is a sample hole used only to test the connection.'
+			}).then(function (text) { aiMsg('Working. Sample line: ' + text, 'ok'); },
+				function (e) { aiMsg('Not working: ' + ((e && e.message) || 'unknown problem') + '.', 'err'); });
+		});
 
 		// ── Token ──────────────────────────────────────────
 		function tokMsg(text, cls) { var el = $('tokmsg'); el.textContent = text; el.className = cls || ''; }

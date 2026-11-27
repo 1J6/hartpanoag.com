@@ -90,7 +90,6 @@
 #live .story-hole { display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 #live .story-tag { display: inline-block; margin-left: 0.7em; padding: 0.1em 0.6em; font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--navy); border: 1px solid var(--gold); vertical-align: middle; }
 #live .story-text { margin: 0.25rem 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--ink); }
-#live .story-quote { margin: 0.55rem 0 0; padding: 0.45em 0.8em; font-size: 0.95rem; line-height: 1.5; font-style: italic; color: #4a463f; background: var(--cream); border-left: 3px solid var(--gold); overflow-wrap: anywhere; }
 #live .story-more { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: auto; max-width: none; margin: 0; padding: 0.8em 1em; line-height: 1.2; border: 1px solid var(--rule); border-top: 0; border-radius: 0; box-shadow: none; background: #fff; color: var(--navy); font-family: var(--font-display); font-weight: 600; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; white-space: normal; }
 #live .story-more:hover, #live .story-more:focus-visible { background: var(--cream); color: var(--navy); box-shadow: none; }
 

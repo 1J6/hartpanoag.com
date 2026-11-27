@@ -40,7 +40,7 @@
 			d.pars.push(int(raw.pars && raw.pars[i], 3, 6));
 			d.holes.push({
 				r: (h.r === 'hgc' || h.r === 'wamp' || h.r === 'halved') ? h.r : null,
-				c: typeof h.c === 'string' ? h.c.trim().slice(0, 280) : '',
+				n: typeof h.n === 'string' ? h.n.trim().slice(0, 600) : '',   // story line written on the scoring page
 				s: { kf: int(s.kf, 1, 15), jr: int(s.jr, 1, 15), jl: int(s.jl, 1, 15), sm: int(s.sm, 1, 15) }
 			});
 		}
@@ -210,7 +210,8 @@
 		return s;
 	}
 
-	// ── Match story: commentary written from each hole's result, scores and the scorer's comment ──
+	// ── Match story: one entry per hole. The sentence comes from the scoring page's story writer when it
+	//    supplied one (h.n), otherwise from the built-in commentary below. Scorer notes are never published. ──
 
 	function esc(str) {
 		return String(str).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; });
@@ -239,7 +240,7 @@
 		for (i = 0; i < 18; i++) {
 			var h = d.holes[i], par = d.pars[i];
 			if (!h.r) {
-				if (h.c) entries.push({ hole: i + 1, r: null, headline: 'From the course', text: '', tag: '', comment: h.c });
+				if (h.n) entries.push({ hole: i + 1, r: null, headline: 'From the course', text: h.n, tag: '' });
 				continue;
 			}
 			var prev = lead;
@@ -335,7 +336,8 @@
 			else headline = pick('p20', [T + ' claw one back', T + ' chip away at the lead', 'The lead is cut to ' + n]);
 			if (h.r !== 'halved') anyWinner = true;
 
-			entries.push({ hole: i + 1, r: h.r, headline: headline, text: text, tag: tag, comment: h.c });
+			// A line written on the scoring page replaces the built-in sentence; the headline and tag stay rule-based.
+			entries.push({ hole: i + 1, r: h.r, headline: headline, text: h.n || text, tag: tag });
 		}
 
 		// Opening paragraph
@@ -372,7 +374,6 @@
 				'<p class="story-head"><span class="story-hole">Hole ' + e.hole + '</span>' + esc(e.headline) +
 				(e.tag ? '<span class="story-tag">' + esc(e.tag) + '</span>' : '') + '</p>' +
 				(e.text ? '<p class="story-text">' + esc(e.text) + '</p>' : '') +
-				(e.comment ? '<p class="story-quote">' + esc(e.comment) + '</p>' : '') +
 				'</div></div>';
 		}
 		s += '</div>';
