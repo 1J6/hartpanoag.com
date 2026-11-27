@@ -132,9 +132,9 @@
 			<hr />
 			<div class="btnrow">
 				<button type="button" id="reload">Reload published scores</button>
-				<button type="button" id="reset" class="danger">Reset match</button>
+				<button type="button" id="reset" class="danger">Reset match and publish</button>
 			</div>
-			<p class="help">Reset clears all 18 holes on this device. Tap Publish afterwards to clear the website too.</p>
+			<p class="help">Reset clears all 18 holes here and on the website in one step. Pars are kept. Watch the status line at the top of the page for confirmation.</p>
 		</details>
 	</main>
 
@@ -310,9 +310,11 @@
 		$('publish').addEventListener('click', function () { publish(true); });
 		$('publishstay').addEventListener('click', function () { publish(false); });
 		$('reset').addEventListener('click', function () {
-			if (!confirm('Clear all 18 holes on this device? The website keeps the old scores until you tap Publish.')) return;
+			if (!confirm('Clear all 18 holes and publish the empty scoreboard to the website?')) return;
 			var keepPars = state.data.pars;
 			state.data = blank(); state.data.pars = keepPars; state.sel = 0; touch();
+			window.scrollTo(0, 0);
+			publish(false);
 		});
 		$('reload').addEventListener('click', function () {
 			if (state.dirty && !confirm('Discard unpublished changes on this device and load what is on the website?')) return;
