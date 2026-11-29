@@ -4,7 +4,7 @@
 		<title>The Hartpanoag Classic</title>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-		<meta name="description" content="The Hartpanoag Classic: an annual 18-hole match play competition between Hartford Golf Club and Wampanoag Country Club in West Hartford, Connecticut. First annual edition: Sunday, November 29, 2026 at Hartford Golf Club." />
+		<meta name="description" content="The Hartpanoag Classic: an annual 18-hole match play competition between Hartford Golf Club and Wampanoag Country Club in West Hartford, Connecticut. First annual edition, November 29, 2026 at Hartford Golf Club: won by Wampanoag Country Club, 7 holes to 2." />
 		<link rel="stylesheet" href="assets/css/main.css" />
 		<link rel="icon" type="image/jpeg" href="images/logo.jpg" />
 		<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png" />
@@ -31,7 +31,7 @@
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" />
-		<link rel="stylesheet" href="assets/css/live.css?v=4" />
+		<link rel="stylesheet" href="assets/css/live.css?v=5" />
 		<noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
 		<style>
 			/* ── Custom Hartpanoag overrides ── */
@@ -197,6 +197,25 @@
 			}
 			.results-table tr:nth-child(even) td { background: #f9f6f0; }
 			.results-table .champion { color: var(--gold); font-weight: bold; }
+			#report > .inner { width: 52rem; max-width: 100%; }
+			#report .report-score { font-family: var(--font-display); font-weight: 700; font-size: 1.5em; letter-spacing: 0.05em; color: var(--navy); margin: 0 0 0.3em; line-height: 1.3; }
+			#report .report-score span { white-space: nowrap; }
+			#report .report-score .sep { margin: 0 0.35em; color: var(--gold); }
+			#report .report-score strong { color: var(--gold); font-size: 1.25em; }
+			#report .report-dek { font-style: italic; margin: 0 0 2em; }
+			#report .report-body h3 { font-size: 1.15em; color: var(--navy); margin: 1.8em 0 0.6em; }
+			#report .report-body h3:first-child { margin-top: 0; }
+			#report .report-body p { margin: 0 0 1.1em; line-height: 1.75; }
+			#report .report-h { font-size: 1em; letter-spacing: 0.12em; color: var(--navy); margin: 2.4em 0 0.8em; }
+			#report .report-table { overflow-x: auto; }
+			#report .report-table table { margin: 0; }
+			#report .report-table th, #report .report-table td { white-space: nowrap; }
+			@media (max-width: 736px) {
+				#report .report-table th, #report .report-table td { padding: 0.55em 0.4em; font-size: 0.8em; letter-spacing: 0.02em; }
+				#report .report-table th:first-child, #report .report-table td:first-child { padding-left: 0.6em; white-space: normal; }
+				#report .report-table th { white-space: normal; vertical-align: bottom; }
+			}
+			#report .report-foot { font-size: 0.9em; margin: 1.4em 0 0; }
 
 			/* ── Top Navigation Bar ── */
 			#topnav {
@@ -277,7 +296,7 @@
 				height: 2px;
 				background: var(--gold);
 			}
-			@media (max-width: 1220px) {
+			@media (max-width: 1260px) {
 				#nav-toggle { display: flex; }
 				#topnav ul {
 					display: none;
@@ -353,6 +372,7 @@
 				margin-bottom: 0.3em;
 			}
 			#alert-banner p { margin: 0; max-width: 60em; margin-left: auto; margin-right: auto; }
+			#alert-banner a { color: #fff; text-decoration: underline; white-space: nowrap; }
 			@media (max-width: 1140px) {
 				#alert-banner { padding: 0.8em 1.2em; font-size: 0.9em; }
 			}
@@ -405,9 +425,11 @@
 				padding: 0.3em 0.8em;
 				margin-bottom: 0.75em;
 			}
+			.competitor-card .club-badge.champ { background: var(--gold); color: var(--navy); }
 			.competitor-card.wamp .club-badge {
 				background: var(--green);
 			}
+			.competitor-card.wamp .club-badge.champ { background: var(--gold); color: var(--navy); }
 			.competitor-card h3 {
 				margin: 0 0 0.1em 0;
 				font-size: 1.3em;
@@ -482,7 +504,7 @@
 				<span></span><span></span><span></span>
 			</button>
 			<ul id="nav-menu">
-				<li><a href="#live">Live</a></li>
+				<li><a href="#report">Report</a></li>
 				<li><a href="#overview">Overview</a></li>
 				<li><a href="#format">Format</a></li>
 				<li><a href="#schedule">Schedule</a></li>
@@ -499,8 +521,8 @@
 
 			<!-- Alert banner -->
 			<div id="alert-banner" role="alert">
-				<span class="alert-label">Tournament Update</span>
-				<p>The Hartpanoag Classic will take place on Sunday, November 29th, with the first tee shots scheduled for 11:00 AM EST. All ticket sales from the original championship will be honored. TV coverage will air on ESPN+</p>
+				<span class="alert-label">Final Result</span>
+				<p>Wampanoag Country Club has won the first annual Hartpanoag Classic, defeating Hartford Golf Club 7 holes to 2, with nine halved, at Hartford Golf Club on Sunday, November 29th. Jon Lis and Steve Morse are the inaugural champions. <a href="#report">Read the championship report</a></p>
 			</div>
 
 			<!-- ═══════════════════════════════════════════
@@ -510,9 +532,9 @@
 				<div class="content">
 					<h1>The Hartpanoag Classic</h1>
 					<p class="major">Golf's Greatest Test. Two clubs. Two teams. Eighteen holes. One pair of chalices.</p>
-					<p>Hartford Golf Club meets Wampanoag Country Club in an 18-hole match play showdown to determine the champion of private golf in West Hartford. First annual edition: <strong>Sunday, November 29, 2026 &middot; 11:00 AM &middot; Hartford Golf Club</strong>.</p>
+					<p>Hartford Golf Club meets Wampanoag Country Club each year in an 18-hole match play showdown to determine the champion of private golf in West Hartford. The first annual edition, played Sunday, November 29, 2026 at Hartford Golf Club, went to <strong>Wampanoag Country Club, 7 holes to 2</strong>.</p>
 					<ul class="actions stacked">
-						<li><a href="#overview" class="button big wide">Learn More</a></li>
+						<li><a href="#report" class="button big wide">Read the Championship Report</a></li>
 					</ul>
 				</div>
 				<div class="image">
@@ -521,12 +543,73 @@
 			</section>
 
 			<!-- ═══════════════════════════════════════════
+			     CHAMPIONSHIP REPORT — 2026
+			     ═══════════════════════════════════════════ -->
+			<section class="wrapper style1 align-center" id="report">
+				<div class="inner">
+					<h2>Championship Report</h2>
+					<p class="report-score"><span>Wampanoag <strong>7</strong></span> <span class="sep">&middot;</span> <span>Hartford <strong>2</strong></span></p>
+					<p class="report-dek">Nine holes halved &middot; Sunday, November 29, 2026 &middot; Hartford Golf Club, Red and Blue nines, par 71</p>
+
+					<div class="align-left report-body">
+						<h3>Lis and Morse carry the chalices across town</h3>
+						<p>The first Hartpanoag Classic is in the books, and the championship of private golf in West Hartford resides, for the next twelve months at least, at Wampanoag Country Club. Jon Lis and Steve Morse arrived at Hartford Golf Club on Sunday morning as the visiting side and left with both chalices, having beaten the hosts, Kevin Froeb and James Regan, by seven holes to two with nine halved.</p>
+						<p>It took exactly one hole for the visitors to announce themselves. Lis opened the inaugural Classic with a birdie three at the Red nine&rsquo;s par-four first, the only under-par score any of the four would post on a par four all day, and Wampanoag were in front before the hosts had settled. They never trailed. They were never even level again.</p>
+
+						<h3>Hartford hold the line, briefly</h3>
+						<p>The home side steadied. The second was halved in fives all round. Froeb&rsquo;s four matched Lis at the short third. Then came the hole of the day, the par-five fourth, where Regan and Lis each made a birdie four and neither would blink. Through four holes the margin was a single point, and Hartford had every reason to believe a long afternoon was coming.</p>
+						<p>It was, though not the kind they had in mind. At the fifth, Lis and Morse both made par while Froeb and Regan each took six. At the par-three sixth, Lis made the only three in the group. At the seventh, his five was enough against a pair of sixes. Three holes, three points, and the Classic had tilted. The eighth was halved in fours and the ninth in sixes all round, which sent the match to the Blue nine with Wampanoag four clear and Lis out in 38.</p>
+
+						<h3>Regan&rsquo;s resistance</h3>
+						<p>If Hartford were going down, Regan intended to be heard on the way. He opened the back nine with a par five that Lis had to match to keep the half, then made three at the par-three 11th while both Wampanoag men took five. Hartford were on the board at 4&ndash;1, and for the length of one tee box the comeback was alive.</p>
+						<p>Lis ended the conversation. Pars at the 12th and 13th, against fives from the other three players on both holes, restored the lead and then stretched it to 6&ndash;1 with five to play. The 14th was halved in fives all round, and with a five-point lead and only four holes left, the first Hartpanoag Classic was decided there, on the fifth hole of the Blue nine.</p>
+
+						<h3>Playing it out</h3>
+						<p>The format demands all eighteen, and the closing stretch gave everybody a line in the story. With Lis making six and seven at the 15th and 16th, it was Morse&rsquo;s ball that counted on both, a five and a six that held Hartford to halves when points were there to be taken. Froeb supplied the Hartford half at the 15th with a five of his own. Regan struck again at the par-three 17th, another three and another point, to make it 6&ndash;2. Lis then closed the championship the way he opened it, alone in front: a par four at the last while the other three made five. Seven to two.</p>
+
+						<h3>The numbers</h3>
+						<p>Lis signed for 82, eleven over the card and the low round of the day by six shots. His ball counted on all seven of Wampanoag&rsquo;s winning holes, six of them outright. Regan&rsquo;s 88 included both of Hartford&rsquo;s points and an inward 43 that was the best back nine of the four. Froeb and Morse finished level with each other on 94. On best ball, Wampanoag went round in 80 to Hartford&rsquo;s 86. Three birdies were made all day: two by Lis, one by Regan.</p>
+						<p>The chalices now make the short trip across town. Hosting duties alternate, so the champions will defend on home ground at Wampanoag next year, and by the rules of this championship the breakfast sandwiches that morning are on Hartford.</p>
+					</div>
+
+					<h3 class="report-h">Final Scores</h3>
+					<div class="align-left report-table">
+						<table class="results-table">
+							<thead>
+								<tr><th>Player</th><th>Club</th><th>Out</th><th>In</th><th>Total</th><th>To Par</th></tr>
+							</thead>
+							<tbody>
+								<tr><td class="champion">Jon Lis</td><td>Wampanoag</td><td>38</td><td>44</td><td><strong>82</strong></td><td>+11</td></tr>
+								<tr><td>James Regan</td><td>Hartford</td><td>45</td><td>43</td><td><strong>88</strong></td><td>+17</td></tr>
+								<tr><td>Kevin Froeb</td><td>Hartford</td><td>47</td><td>47</td><td><strong>94</strong></td><td>+23</td></tr>
+								<tr><td class="champion">Steve Morse</td><td>Wampanoag</td><td>48</td><td>46</td><td><strong>94</strong></td><td>+23</td></tr>
+							</tbody>
+						</table>
+					</div>
+
+					<h3 class="report-h">Team Tally</h3>
+					<div class="align-left report-table">
+						<table class="results-table">
+							<thead>
+								<tr><th>Team</th><th>Holes Won</th><th>Out</th><th>In</th><th>Best Ball</th><th>All Strokes</th></tr>
+							</thead>
+							<tbody>
+								<tr><td class="champion">Wampanoag</td><td><strong>7</strong></td><td>38</td><td>42</td><td>80 (+9)</td><td>176</td></tr>
+								<tr><td>Hartford</td><td><strong>2</strong></td><td>44</td><td>42</td><td>86 (+15)</td><td>182</td></tr>
+							</tbody>
+						</table>
+					</div>
+					<p class="report-foot">Nine holes were halved. Out, In and Best Ball are each team&rsquo;s better score on every hole; All Strokes adds both players&rsquo; full rounds. Par for the day was 71: Red nine 35, Blue nine 36. The hole-by-hole card is on the <a href="#live">final scoreboard</a> below.</p>
+				</div>
+			</section>
+
+			<!-- ═══════════════════════════════════════════
 			     LIVE SCORING — drawn by assets/js/live.js from live/scores.json
 			     ═══════════════════════════════════════════ -->
 			<section class="wrapper style1 align-center" id="live" data-state="pre">
 				<div class="inner">
-					<h2>Live Scoring</h2>
-					<p>Hole-by-hole scoring from the course, updated as each hole is completed.</p>
+					<h2>Final Scoreboard</h2>
+					<p>Hole by hole from the Red and Blue nines at Hartford Golf Club, as scored on the course.</p>
 					<div class="live-body" id="live-body">
 						<p class="live-foot">Loading the scoreboard&hellip;</p>
 					</div>
@@ -541,7 +624,7 @@
 				<div class="content">
 					<h2>The Tournament</h2>
 					<p>The Hartpanoag Classic is an annual 18-hole match play competition where teams from <strong>Hartford Golf Club</strong> and <strong>Wampanoag Country Club</strong> face off to determine the champion of private golf in West Hartford.</p>
-					<p>The first annual Hartpanoag Classic will be held on <strong>Sunday, November 29, 2026</strong>, teeing off at <strong>11:00 AM at Hartford Golf Club</strong>. Two teams of two members each will face off in a single 18-hole match in a battle of golf skill and pride, with hosting duties alternating between the clubs each year.</p>
+					<p>The first annual Hartpanoag Classic was played on <strong>Sunday, November 29, 2026</strong> at <strong>Hartford Golf Club</strong>, where Jon Lis and Steve Morse of Wampanoag Country Club won the inaugural title, 7 holes to 2. Each year two teams of two members face off in a single 18-hole match in a battle of golf skill and pride, with hosting duties alternating between the clubs.</p>
 				</div>
 				<div class="image">
 					<img src="images/spotlight01.jpg" loading="lazy" decoding="async" alt="Golf course" />
@@ -573,8 +656,8 @@
 			     ═══════════════════════════════════════════ -->
 			<section class="wrapper style1 align-center" id="schedule">
 				<div class="inner">
-					<h2>Day of Schedule</h2>
-					<p>Sunday, November 29, 2026 at Hartford Golf Club. A day of competitive golf, camaraderie, and tradition.</p>
+					<h2>The Day&rsquo;s Schedule</h2>
+					<p>How Sunday, November 29, 2026 ran at Hartford Golf Club. A day of competitive golf, camaraderie, and tradition.</p>
 					<div class="align-left">
 						<table class="schedule-table">
 							<thead>
@@ -594,7 +677,7 @@
 								</tr>
 								<tr>
 									<td class="time">11:00 AM</td>
-									<td><strong>The match tees off</strong> at Hartford Golf Club, over two of the club&rsquo;s three nines (to be confirmed on the first tee)</td>
+									<td><strong>The match tees off</strong> at Hartford Golf Club, over the Red and Blue nines</td>
 								</tr>
 								<tr>
 									<td class="time">~3:30 PM</td>
@@ -620,6 +703,7 @@
 						"The Hartpanoag Classic boasts one of the most unique trophies in sport: a pair of custom pewter chalices that reside with the champion twosome for the duration of their reign."
 					</div>
 					<p>Unlike traditional trophies that sit in a glass case, the Hartpanoag chalices belong to the winners — one for each member of the victorious team — to display, drink from, and defend until the following year's Classic.</p>
+					<p>The chalices currently reside with the 2026 champions, <strong>Jon Lis</strong> and <strong>Steve Morse</strong> of Wampanoag Country Club.</p>
 				</div>
 				<div class="image">
 					<img src="images/spotlight03.jpg" loading="lazy" decoding="async" alt="Trophy chalices" />
@@ -637,12 +721,12 @@
 						<section>
 							<span class="icon solid style2 major fa-flag"></span>
 							<h3>Hartford Golf Club</h3>
-							<p>One of Connecticut's most prestigious private clubs, Hartford Golf Club has a rich history of competitive golf and tradition. As host of the first Classic, HGC brings its storied pedigree, 27 holes to choose from, and home field advantage.</p>
+							<p>One of Connecticut's most prestigious private clubs, Hartford Golf Club has a rich history of competitive golf and tradition. HGC hosted the first Classic over its Red and Blue nines, and now has a score to settle.</p>
 						</section>
 						<section>
 							<span class="icon solid style2 major fa-golf-ball"></span>
 							<h3>Wampanoag Country Club</h3>
-							<p>A Donald Ross-designed masterpiece in West Hartford, Wampanoag Country Club is known for its challenging greens and timeless layout. Wamp makes the short trip across town as the visiting side, with designs on taking the chalices home.</p>
+							<p>A Donald Ross-designed masterpiece in West Hartford, Wampanoag Country Club is known for its challenging greens and timeless layout. Wamp made the short trip across town as the visiting side for the first Classic and took the chalices home.</p>
 						</section>
 					</div>
 				</div>
@@ -654,7 +738,7 @@
 			<section class="wrapper style1 align-center" id="history">
 				<div class="inner">
 					<h2>Tournament History</h2>
-					<p>The Hartpanoag Classic begins its storied history on Sunday, November 29, 2026 at Hartford Golf Club. Results will be recorded here for posterity.</p>
+					<p>The Hartpanoag Classic began its storied history on Sunday, November 29, 2026 at Hartford Golf Club. Results are recorded here for posterity.</p>
 					<div class="align-left">
 						<table class="results-table">
 							<thead>
@@ -669,10 +753,10 @@
 							<tbody>
 								<tr>
 									<td>2026</td>
-									<td class="champion">To be determined</td>
-									<td>—</td>
+									<td class="champion">Jon Lis &amp; Steve Morse</td>
+									<td>Wampanoag Country Club</td>
 									<td>Hartford Golf Club</td>
-									<td>—</td>
+									<td>7&ndash;2 (9 halved)</td>
 								</tr>
 							</tbody>
 						</table>
@@ -749,7 +833,7 @@
 							<div class="competitor-card wamp">
 								<img src="images/competitors/jon-lis.jpeg" width="750" height="1000" loading="lazy" decoding="async" alt="Jon Lis" />
 								<div class="card-body">
-									<span class="club-badge">Wampanoag CC</span>
+									<span class="club-badge">Wampanoag CC</span> <span class="club-badge champ">2026 Champion</span>
 									<h3>Jon Lis</h3>
 									<p class="nickname">"[REDACTED]"</p>
 									<div class="bio-grid">
@@ -769,7 +853,7 @@
 							<div class="competitor-card wamp">
 								<img src="images/competitors/steve-morse.jpeg" width="750" height="1000" loading="lazy" decoding="async" alt="Steve Morse" />
 								<div class="card-body">
-									<span class="club-badge">Wampanoag CC</span>
+									<span class="club-badge">Wampanoag CC</span> <span class="club-badge champ">2026 Champion</span>
 									<h3>Steve Morse</h3>
 									<p class="nickname">"Steech"</p>
 									<div class="bio-grid">
@@ -855,7 +939,7 @@
 		<script src="assets/js/breakpoints.min.js"></script>
 		<script src="assets/js/util.js"></script>
 		<script src="assets/js/main.js"></script>
-		<script src="assets/js/live.js?v=4"></script>
+		<script src="assets/js/live.js?v=5"></script>
 		<script>
 			// Mobile nav toggle
 			document.getElementById('nav-toggle').addEventListener('click', function() {

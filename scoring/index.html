@@ -171,6 +171,15 @@
 
 			<hr />
 			<div class="btnrow">
+				<button type="button" id="notesshow">Show my private notes</button>
+				<button type="button" id="notescopy">Copy them</button>
+			</div>
+			<textarea id="notesout" rows="10" readonly hidden style="margin-top:10px"></textarea>
+			<div id="notesmsg" class="msg" role="status"></div>
+			<p class="help">Lists the notes saved on this device, hole by hole, so you can copy them. This publishes nothing.</p>
+
+			<hr />
+			<div class="btnrow">
 				<button type="button" id="reload">Reload published scores</button>
 				<button type="button" id="reset" class="danger">Reset match and publish</button>
 			</div>
@@ -420,6 +429,24 @@
 			state.data = blank(); state.data.pars = keepPars; state.sel = 0; touch();
 			window.scrollTo(0, 0);
 			publish(false);
+		});
+		function notesText() {
+			var lines = [];
+			state.data.holes.forEach(function (h, i) { if (h.c) lines.push('Hole ' + (i + 1) + ': ' + h.c); });
+			return lines.join('\n');
+		}
+		function showNotes() {
+			var text = notesText(), box = $('notesout');
+			box.hidden = false; box.value = text || 'No notes are saved on this device.';
+			return text;
+		}
+		$('notesshow').addEventListener('click', function () { showNotes(); $('notesmsg').textContent = ''; });
+		$('notescopy').addEventListener('click', function () {
+			var text = showNotes(), msg = $('notesmsg'), box = $('notesout');
+			if (!text) { msg.className = 'msg'; msg.textContent = ''; return; }
+			var done = function () { msg.className = 'msg ok'; msg.textContent = 'Copied. Paste them wherever you need.'; };
+			var manual = function () { box.focus(); box.select(); msg.className = 'msg'; msg.textContent = 'Select the text above and copy it.'; };
+			if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, manual); else manual();
 		});
 		$('reload').addEventListener('click', function () {
 			if (state.dirty && !confirm('Discard unpublished changes on this device and load what is on the website?')) return;

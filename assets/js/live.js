@@ -405,7 +405,7 @@
 		tipEl = null;
 		document.getElementById('live-pill-text').textContent = pillText(sum);
 		if (d.note) { var n = document.getElementById('live-note'); n.textContent = d.note; n.hidden = false; }
-		var foot = 'This board refreshes on its own.';
+		var foot = sum.state === 'final' ? 'Final result.' : 'This board refreshes on its own.';
 		if (d.updated && sum.state !== 'pre') {
 			var t = new Date(d.updated);
 			if (!isNaN(t)) foot = 'Last update ' + t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. ' + foot;
