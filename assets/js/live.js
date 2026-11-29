@@ -34,7 +34,7 @@
 
 	function normalize(raw) {
 		raw = raw && typeof raw === 'object' ? raw : {};
-		var d = { updated: typeof raw.updated === 'string' ? raw.updated : null, note: typeof raw.note === 'string' ? raw.note.slice(0, 200) : '', pars: [], holes: [] };
+		var d = { updated: typeof raw.updated === 'string' ? raw.updated : null, note: typeof raw.note === 'string' ? raw.note.slice(0, 200) : '', course: typeof raw.course === 'string' ? raw.course.trim().slice(0, 60) : '', pars: [], holes: [] };
 		for (var i = 0; i < 18; i++) {
 			var h = (raw.holes && raw.holes[i]) || {}, s = h.s || {};
 			d.pars.push(int(raw.pars && raw.pars[i], 3, 6));
@@ -181,7 +181,10 @@
 
 	function scorecard(d, sum) {
 		if (!sum.anyScore) return '';
-		var i, k, s = '<div class="live-h"><span>Scorecard</span></div><div class="card-wrap"><table class="card"><thead><tr><th class="rowh" scope="col">Hole</th>';
+		var i, k, total = 0, where = d.course ? 'Hartford Golf Club, ' + esc(d.course) : '';
+		for (i = 0; i < 18; i++) total = (total === null || d.pars[i] === null) ? null : total + d.pars[i];
+		if (total !== null) where += (where ? ' · ' : '') + 'Par ' + total;
+		var s = '<div class="live-h"><span>Scorecard</span>' + (where ? '<span class="live-legend"><span>' + where + '</span></span>' : '') + '</div><div class="card-wrap"><table class="card"><thead><tr><th class="rowh" scope="col">Hole</th>';
 		for (i = 1; i <= 18; i++) s += '<th scope="col">' + i + '</th>';
 		s += '</tr></thead><tbody>';
 		if (sum.anyPar) {

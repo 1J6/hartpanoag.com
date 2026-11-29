@@ -39,6 +39,13 @@
 		.par { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); margin-bottom: 12px; }
 		.par button { min-height: 38px; min-width: 44px; padding: 0; font-weight: 700; color: var(--ink); }
 		.par button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+		#course summary b { font-weight: 700; color: var(--ink); }
+		.ninelabel { font-size: 13px; font-weight: 700; color: var(--muted); margin: 14px 0 6px; }
+		.nines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+		.nines button { min-height: 58px; padding: 6px 2px; line-height: 1.25; font-weight: 700; color: var(--ink); }
+		.nines button small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+		.nines button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+		.nines button.on small { color: #d6dde5; }
 		.team { border-left: 5px solid var(--hgc); padding-left: 10px; margin-bottom: 12px; }
 		.team.wamp { border-left-color: var(--wamp); }
 		.team .tname { font: 700 12px/1.2 Georgia, serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
@@ -83,6 +90,15 @@
 			<div class="holes" id="holes"></div>
 			<div class="key"><span><i style="background:var(--hgc)"></i>HGC won</span><span><i style="background:var(--wamp)"></i>WAMP won</span><span><i style="background:var(--halved)"></i>Halved</span></div>
 		</div>
+
+		<details class="card" id="course">
+			<summary id="coursesum">Course</summary>
+			<div class="ninelabel">Front nine (holes 1 to 9)</div>
+			<div class="nines" id="nine0"></div>
+			<div class="ninelabel">Back nine (holes 10 to 18)</div>
+			<div class="nines" id="nine1"></div>
+			<p class="help">Tap the nine being played to fill in its pars (shown under each name, holes 1 to 9 of that nine). Check them against the card on the day. Any single hole can still be changed with the Par buttons on the hole below.</p>
+		</details>
 
 		<div class="card" id="hole">
 			<div class="holehead">
@@ -158,7 +174,7 @@
 				<button type="button" id="reload">Reload published scores</button>
 				<button type="button" id="reset" class="danger">Reset match and publish</button>
 			</div>
-			<p class="help">Reset clears all 18 holes here and on the website in one step. Pars are kept. Watch the status line at the top of the page for confirmation.</p>
+			<p class="help">Reset clears all 18 holes here and on the website in one step. The course and pars are kept. Watch the status line at the top of the page for confirmation.</p>
 		</details>
 	</main>
 
@@ -174,6 +190,12 @@
 			{ id: 'wamp', name: 'Wampanoag Country Club', short: 'WAMP', players: [['jl', 'Jon Lis'], ['sm', 'Steve Morse']] }
 		];
 		var IDS = ['kf', 'jr', 'jl', 'sm'];
+		// Hartford Golf Club's three nines. Any two make up the 18; pars per hole of each nine.
+		var NINES = [
+			{ name: 'Red',   pars: [4, 4, 3, 5, 4, 3, 4, 3, 5] },
+			{ name: 'Blue',  pars: [5, 3, 4, 4, 4, 4, 5, 3, 4] },
+			{ name: 'Green', pars: [4, 4, 3, 4, 4, 3, 4, 5, 4] }
+		];
 		var $ = function (id) { return document.getElementById(id); };
 
 		// ── State ──────────────────────────────────────────
@@ -228,6 +250,27 @@
 			if (a === null || b === null) return;
 			h.r = a < b ? 'hgc' : (b < a ? 'wamp' : 'halved');
 		}
+		// Which nine a half of the round is, worked out from the pars themselves so a hand-edited par never leaves a wrong label.
+		function nineOf(half) {
+			for (var k = 0; k < NINES.length; k++) {
+				var same = true;
+				for (var j = 0; j < 9; j++) if (state.data.pars[half * 9 + j] !== NINES[k].pars[j]) { same = false; break; }
+				if (same) return NINES[k];
+			}
+			return null;
+		}
+		function parTotal() {
+			var t = 0;
+			for (var i = 0; i < 18; i++) { if (state.data.pars[i] === null) return null; t += state.data.pars[i]; }
+			return t;
+		}
+		function courseText() {
+			var f = nineOf(0), b = nineOf(1);
+			if (f && b) return f.name + ' and ' + b.name + ' nines';
+			if (f) return f.name + ' nine out';
+			if (b) return b.name + ' nine in';
+			return '';
+		}
 		function summary() {
 			var hgc = 0, wamp = 0, thru = 0;
 			for (var i = 0; i < 18; i++) { var r = state.data.holes[i].r; if (!r) continue; thru++; if (r === 'hgc') hgc++; else if (r === 'wamp') wamp++; }
@@ -256,7 +299,26 @@
 				holes.appendChild(b);
 			}
 
-			$('htitle').textContent = 'Hole ' + (i + 1);
+			var total = parTotal(), ctext = courseText(), cs = $('coursesum'); cs.textContent = 'Course: ';
+			var cb = document.createElement('b');
+			cb.textContent = (ctext || (total === null ? 'choose the two nines' : 'pars set by hand')) + (total !== null ? ' · Par ' + total : '');
+			cs.appendChild(cb);
+			if (total === null) $('course').open = true;   // keep the picker in view until the pars are in
+			[0, 1].forEach(function (half) {
+				var box = $('nine' + half), cur = nineOf(half); box.textContent = '';
+				NINES.forEach(function (nine, k) {
+					var nb = document.createElement('button'); nb.type = 'button'; nb.setAttribute('data-nine', k);
+					if (cur === nine) nb.className = 'on';
+					nb.setAttribute('aria-pressed', cur === nine ? 'true' : 'false');
+					var sum9 = nine.pars.reduce(function (a, b) { return a + b; }, 0), p = nine.pars.join('');
+					nb.appendChild(document.createTextNode(nine.name + ' · ' + sum9));
+					var sm = document.createElement('small'); sm.textContent = p.slice(0, 3) + ' ' + p.slice(3, 6) + ' ' + p.slice(6); nb.appendChild(sm);
+					box.appendChild(nb);
+				});
+			});
+
+			var nineNow = nineOf(i < 9 ? 0 : 1);
+			$('htitle').textContent = 'Hole ' + (i + 1) + (nineNow ? ' · ' + nineNow.name + ' ' + (i % 9 + 1) : '');
 			$('prev').disabled = i === 0; $('next').disabled = i === 17;
 
 			var par = $('par'); par.textContent = '';
@@ -318,6 +380,15 @@
 		$('par').addEventListener('click', function (e) {
 			var p = e.target.getAttribute('data-p'); if (p === null) return;
 			state.data.pars[state.sel] = state.data.pars[state.sel] === +p ? null : +p; touch();
+		});
+		[0, 1].forEach(function (half) {
+			$('nine' + half).addEventListener('click', function (e) {
+				var t = e.target; while (t && t !== this && !t.getAttribute('data-nine')) t = t.parentNode;
+				if (!t || t === this) return;
+				var nine = NINES[+t.getAttribute('data-nine')];
+				for (var j = 0; j < 9; j++) state.data.pars[half * 9 + j] = nine.pars[j];
+				touch();
+			});
 		});
 		$('teams').addEventListener('click', function (e) {
 			var act = e.target.getAttribute('data-act'); if (!act) return;
@@ -387,7 +458,7 @@
 		var AI_URL = 'https://api.anthropic.com/v1/messages', AI_MODEL = 'claude-opus-5-5';
 		var AI_TIMEOUT_MS = 25000, AI_MAX_PER_PUBLISH = 4;
 		var STORY_SYSTEM = [
-			'You write the live Match Story for the Hartpanoag Classic, a friendly 18-hole fourball match between two-man teams from Hartford Golf Club (HGC: Kevin Froeb and James Regan) and Wampanoag Country Club (WAMP: Jon Lis and Steve Morse), played at Wampanoag Country Club in West Hartford, Connecticut. Scoring: on each hole the team with the lower best ball wins one point, a halved hole scores nothing, and all 18 holes are played. The four players are friends, and the tournament website treats their match with mock-major grandeur. The readers are their friends and family following along on their phones.',
+			'You write the live Match Story for the Hartpanoag Classic, a friendly 18-hole fourball match between two-man teams from Hartford Golf Club (HGC: Kevin Froeb and James Regan) and Wampanoag Country Club (WAMP: Jon Lis and Steve Morse), played at Hartford Golf Club in West Hartford, Connecticut, so HGC are the hosts and WAMP the visitors. Hartford has three nines (Red, Blue and Green) and the match uses two of them; when the facts name the nine, you may mention it. Scoring: on each hole the team with the lower best ball wins one point, a halved hole scores nothing, and all 18 holes are played. The four players are friends, and the tournament website treats their match with mock-major grandeur. The readers are their friends and family following along on their phones.',
 			'',
 			'Each request gives you the facts of one hole as JSON. Write that hole\'s entry: two or three sentences, 60 words at most, in the voice of an excitable golf broadcaster who is in on the joke. Make it thrilling and fun, with vivid verbs, a little affectionate ribbing, and real tension when the match is close or late.',
 			'',
@@ -439,6 +510,8 @@
 				scorer_private_notes: h.c || '',
 				recent_entries: recent
 			};
+			var nine = nineOf(i < 9 ? 0 : 1);
+			if (nine) facts.course_nine = nine.name + ' nine, its hole ' + (i % 9 + 1);
 			if (h.r) {
 				var left = 18 - t.played, lead = Math.abs(t.hgc - t.wamp);
 				facts.match_before_this_hole = t.before === 0 ? 'All square' : (t.before > 0 ? 'HGC' : 'WAMP') + ' led by ' + Math.abs(t.before);
@@ -535,6 +608,7 @@
 		function publicData() {
 			var d = JSON.parse(JSON.stringify(state.data));
 			d.holes.forEach(function (h) { delete h.c; delete h.nk; });
+			d.course = courseText();   // e.g. "Red and Blue nines", shown beside the scorecard on the website
 			return d;
 		}
 
