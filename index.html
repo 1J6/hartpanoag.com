@@ -495,6 +495,33 @@
 			}
 			.team-header.hgc h3 { color: var(--navy); }
 			.team-header.wamp h3 { color: var(--green); }
+			/* Media */
+			#media > .inner { width: 60rem; max-width: 100%; }
+			#media .media-h { font-size: 1.15em; color: var(--navy); margin: 2.4em 0 1.1em; }
+			#media figure { margin: 0; }
+			#media figcaption { font-family: var(--font-display); font-size: 0.7em; letter-spacing: 0.12em; text-transform: uppercase; color: var(--navy); margin-top: 0.7em; line-height: 1.5; }
+			#media .media-photos { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4rem 0.8rem; }
+			#media .media-photos figure { flex: 0 0 calc((100% - 3.2rem) / 5); min-width: 0; }
+			#media .media-photos figure.wide { flex-basis: 100%; }
+			#media .media-photos a { display: block; overflow: hidden; background: var(--navy); border: 0; box-shadow: 0 0 0 1px rgba(13,34,53,0.18); cursor: zoom-in; }
+			#media .media-photos img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; transition: transform 0.35s ease; }
+			#media .media-photos a:hover img { transform: scale(1.03); }
+			#media .media-photos figure.wide a { border: 3px solid var(--gold); box-shadow: 0 6px 24px rgba(13,34,53,0.25); }
+			#media .media-photos figure.wide img { aspect-ratio: 16 / 9; object-position: center 40%; }
+			#media .media-videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem 1rem; max-width: 46rem; margin: 0 auto; }
+			#media .media-videos video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: var(--navy); box-shadow: 0 0 0 1px rgba(13,34,53,0.18); }
+			#lightbox { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; overflow: visible; cursor: zoom-out; }
+			#lightbox::backdrop { background: rgba(8,20,32,0.93); }
+			#lightbox img { display: block; max-width: 94vw; max-height: 90vh; width: auto; height: auto; box-shadow: 0 1rem 3rem rgba(0,0,0,0.5); }
+			#lightbox .close { position: fixed; top: 0.6rem; right: 1.1rem; color: #fff; font-size: 2.4rem; line-height: 1; }
+			@media (max-width: 980px) {
+				#media .media-photos figure { flex-basis: calc((100% - 1.6rem) / 3); }
+			}
+			@media (max-width: 736px) {
+				#media .media-photos figure { flex-basis: calc((100% - 0.8rem) / 2); }
+				#media .media-photos figure.wide img { aspect-ratio: 4 / 3; }
+				#media .media-videos { grid-template-columns: repeat(2, 1fr); gap: 1.2rem 0.8rem; }
+			}
 		</style>
 	</head>
 	<body class="is-preload">
@@ -516,7 +543,7 @@
 				<li><a href="#clubs">The Clubs</a></li>
 				<li><a href="#history">History</a></li>
 				<li><a href="#competitors">Competitors</a></li>
-				<li><a href="#photos">Photos</a></li>
+				<li><a href="#media">Media</a></li>
 			</ul>
 		</nav>
 
@@ -902,44 +929,70 @@
 			</section>
 
 			<!-- ═══════════════════════════════════════════
-			     PHOTO GALLERY
+			     MEDIA
 			     ═══════════════════════════════════════════ -->
-			<section class="wrapper style1 align-center" id="photos">
+			<section class="wrapper style1 align-center" id="media">
 				<div class="inner">
-					<h2>Photos</h2>
-					<p>Photos from the Classic will appear here after the inaugural event.</p>
+					<h2>Media</h2>
+					<p>Photographs and film from the first Hartpanoag Classic, Hartford Golf Club, Sunday, November 29, 2026.</p>
+
+					<h3 class="media-h">Photographs</h3>
+					<div class="media-photos">
+						<figure class="wide">
+							<a href="media/photos/foursome.jpg"><img src="media/thumbs/foursome.jpg" width="1400" height="1050" loading="lazy" alt="The four competitors together on the course at Hartford Golf Club" /></a>
+							<figcaption>The field for the first Hartpanoag Classic</figcaption>
+						</figure>
+						<figure>
+							<a href="media/photos/cart.jpg"><img src="media/thumbs/cart.jpg" width="640" height="853" loading="lazy" alt="Two competitors in a golf cart" /></a>
+							<figcaption>On the course</figcaption>
+						</figure>
+						<figure>
+							<a href="media/photos/toast.jpg"><img src="media/thumbs/toast.jpg" width="640" height="853" loading="lazy" alt="Two silver tankards raised in a toast at the clubhouse bar" /></a>
+							<figcaption>A toast with the tankards</figcaption>
+						</figure>
+						<figure>
+							<a href="media/photos/bar.jpg"><img src="media/thumbs/bar.jpg" width="640" height="853" loading="lazy" alt="At the clubhouse bar with a Hartpanoag Classic tankard" /></a>
+							<figcaption>The nineteenth hole</figcaption>
+						</figure>
+						<figure>
+							<a href="media/photos/tankard.jpg"><img src="media/thumbs/tankard.jpg" width="640" height="853" loading="lazy" alt="A silver tankard engraved Hartpanoag Classic, Champion Golfer" /></a>
+							<figcaption>Champion Golfer</figcaption>
+						</figure>
+						<figure>
+							<a href="media/photos/scorecard.jpg"><img src="media/thumbs/scorecard.jpg" width="640" height="853" loading="lazy" alt="The handwritten scorecard from the round" /></a>
+							<figcaption>The card</figcaption>
+						</figure>
+					</div>
+
+					<h3 class="media-h">Film</h3>
+					<div class="media-videos">
+						<figure>
+							<video controls playsinline preload="none" poster="media/posters/clip-1.jpg"><source src="media/video/clip-1.mp4" type="video/mp4" /></video>
+							<figcaption>An approach, bunker in play</figcaption>
+						</figure>
+						<figure>
+							<video controls playsinline preload="none" poster="media/posters/clip-2.jpg"><source src="media/video/clip-2.mp4" type="video/mp4" /></video>
+							<figcaption>On the aerated greens</figcaption>
+						</figure>
+						<figure>
+							<video controls playsinline preload="none" poster="media/posters/clip-3.jpg"><source src="media/video/clip-3.mp4" type="video/mp4" /></video>
+							<figcaption>Escaping the trees</figcaption>
+						</figure>
+						<figure>
+							<video controls playsinline preload="none" poster="media/posters/clip-4.jpg"><source src="media/video/clip-4.mp4" type="video/mp4" /></video>
+							<figcaption>Off the tee</figcaption>
+						</figure>
+						<figure>
+							<video controls playsinline preload="none" poster="media/posters/clip-5.jpg"><source src="media/video/clip-5.mp4" type="video/mp4" /></video>
+							<figcaption>From the fairway</figcaption>
+						</figure>
+						<figure>
+							<video controls playsinline preload="none" poster="media/posters/clip-6.jpg"><source src="media/video/clip-6.mp4" type="video/mp4" /></video>
+							<figcaption>A long putt, flag tended</figcaption>
+						</figure>
+					</div>
 				</div>
-				<!-- Gallery hidden until real photos exist. To restore: delete this line and the closing marker below, then swap in real images.
-				<div class="gallery style2 medium lightbox onscroll-fade-in">
-					<article>
-						<a href="images/gallery/fulls/01.jpg" class="image">
-							<img src="images/gallery/thumbs/01.jpg" alt="Hartford Golf Club" />
-						</a>
-						<div class="caption">
-							<h3>Hartford Golf Club</h3>
-							<p>HGC fairway.</p>
-						</div>
-					</article>
-					<article>
-						<a href="images/gallery/fulls/02.jpg" class="image">
-							<img src="images/gallery/thumbs/02.jpg" alt="Wampanoag Country Club" />
-						</a>
-						<div class="caption">
-							<h3>Wampanoag Country Club</h3>
-							<p>A Donald Ross original.</p>
-						</div>
-					</article>
-					<article>
-						<a href="images/gallery/fulls/03.jpg" class="image">
-							<img src="images/gallery/thumbs/03.jpg" alt="The Chalices" />
-						</a>
-						<div class="caption">
-							<h3>The Championship Chalices</h3>
-							<p>The prize awaiting the 2026 champions.</p>
-						</div>
-					</article>
-				</div>
-				-->
+				<dialog id="lightbox" aria-label="Photograph"><span class="close" aria-hidden="true">&times;</span><img src="" alt="" /></dialog>
 			</section>
 
 			<!-- ═══════════════════════════════════════════
@@ -970,6 +1023,28 @@
 			// Mobile nav toggle
 			document.getElementById('nav-toggle').addEventListener('click', function() {
 				document.getElementById('nav-menu').classList.toggle('open');
+			});
+			// Photo lightbox
+			(function() {
+				var box = document.getElementById('lightbox');
+				if (!box || !box.showModal) return;
+				var img = box.querySelector('img');
+				document.querySelectorAll('#media .media-photos a').forEach(function(link) {
+					link.addEventListener('click', function(e) {
+						e.preventDefault();
+						img.src = link.href;
+						img.alt = link.querySelector('img').alt;
+						box.showModal();
+					});
+				});
+				box.addEventListener('click', function() { box.close(); });
+				box.addEventListener('close', function() { img.removeAttribute('src'); });
+			})();
+			// One film at a time
+			document.querySelectorAll('#media video').forEach(function(v, i, all) {
+				v.addEventListener('play', function() {
+					all.forEach(function(o) { if (o !== v) o.pause(); });
+				});
 			});
 			// Close menu when a link is clicked
 			document.querySelectorAll('#nav-menu a').forEach(function(link) {
